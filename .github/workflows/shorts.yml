@@ -34,7 +34,7 @@ jobs:
             echo "file=${{ inputs.script }}" >> "$GITHUB_OUTPUT"
             echo "upload=${{ inputs.upload }}" >> "$GITHUB_OUTPUT"
           else
-            f=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'shorts/*.json' | sort | tail -n 1)
+            f=$(git show --name-only --diff-filter=AM --format= HEAD -- 'shorts/*.json' | sort | tail -n 1)
             echo "file=$f" >> "$GITHUB_OUTPUT"
             echo "upload=${{ vars.AUTO_UPLOAD == 'true' }}" >> "$GITHUB_OUTPUT"
           fi
