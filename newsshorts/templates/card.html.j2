@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{--bg:#0e151c;--ink:#f2f6fa;--sub:#c9d4df;--mute:#8fa1b3;--accent:#6fb1ff;--line:#27333f;
+        }
+  [data-tag="AI"]{color:#2dd4bf}[data-tag="보안"]{color:#ff8a80}[data-tag="릴리스"]{color:#7db8ff}[data-tag="국내"]{color:#f2c14e}[data-tag="해외"]{color:#c4a5ff}
+  *{box-sizing:border-box;margin:0}
+  html,body{width:1080px;height:1920px;background:var(--bg);color:var(--ink);
+    font-family:Pretendard,'Noto Sans CJK KR','Noto Sans KR',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+  .page{position:relative;width:1080px;height:1920px;padding:150px 88px 0}
+  .brand{font-size:40px;color:var(--mute);letter-spacing:.01em}
+  .brand b{display:block;font-size:52px;color:var(--ink);font-weight:700;margin-top:6px}
+  .box{position:absolute;left:88px;right:88px;top:560px;height:1000px;overflow:hidden}
+  .tag{display:inline-block;font-size:44px;font-weight:700;padding:8px 32px;border:5px solid currentColor;border-radius:999px;margin-bottom:44px}
+  h1{font-size:{{ 92 if slide.kind != 'item' else 84 }}px;line-height:1.28;font-weight:800;letter-spacing:-.02em}
+  ul{list-style:none;padding:0;margin-top:56px;display:flex;flex-direction:column;gap:30px}
+  li{position:relative;padding-left:52px;font-size:54px;line-height:1.42;color:var(--sub);font-weight:500}
+  li::before{content:"";position:absolute;left:4px;top:.55em;width:20px;height:20px;border-radius:50%;background:var(--accent)}
+  .src{position:absolute;left:88px;bottom:250px;font-size:40px;color:var(--mute)}
+  .bar{position:absolute;left:88px;right:88px;bottom:150px;display:flex;gap:16px}
+  .bar i{flex:1;height:14px;border-radius:7px;background:var(--line)}
+  .bar i.on{background:var(--accent)}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="brand">{{ date_label }}<b>{{ brand }}</b></div>
+  <div class="box" id="box">
+    {% if slide.tag %}<span class="tag" data-tag="{{ slide.tag }}">{{ slide.tag }}</span>{% endif %}
+    <h1>{{ slide.title }}</h1>
+    {% if slide.body %}<ul>{% for b in slide.body %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+  {% if slide.source_name %}<div class="src">출처: {{ slide.source_name }}</div>{% endif %}
+  <div class="bar">{% for k in range(total) %}<i class="{{ 'on' if k <= index else '' }}"></i>{% endfor %}</div>
+</div>
+</body>
+</html>

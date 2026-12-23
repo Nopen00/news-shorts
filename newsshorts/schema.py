@@ -1,0 +1,46 @@
+"""쇼츠 원고(JSON) 형식. 저녁 브리핑 예약 작업이 이 형식으로 shorts/YYYY-MM-DD.json 을 만든다."""
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, Field, HttpUrl, field_validator
+
+Tag = Literal["AI", "보안", "릴리스", "국내", "해외"]
+
+
+class Slide(BaseModel):
+    kind: Literal["hook", "item", "outro"]
+    tag: Tag | None = None
+    title: str = Field(min_length=2, max_length=40)
+    body: list[str] = Field(default_factory=list, max_length=3)
+    say: str = Field(min_length=5, max_length=200, description="TTS가 읽을 문장. 숫자는 읽는 대로(5점6).")
+    source_name: str | None = None
+    source_url: HttpUrl | None = None
+
+    @field_validator("body")
+    @classmethod
+    def short_lines(cls, v: list[str]) -> list[str]:
+        for line in v:
+            if len(line) > 40:
+                raise ValueError(f"화면 문장이 40자를 넘어요: {line!r}")
+        return v
+
+
+class Short(BaseModel):
+    date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    title: str = Field(max_length=90, description="유튜브 제목. #Shorts 는 자동으로 붙는다.")
+    caption: str = Field(max_length=300, description="설명란 첫 줄(더보기 전에 보이는 부분).")
+    tags: list[str] = Field(default_factory=list, max_length=15)
+    slides: list[Slide] = Field(min_length=3, max_length=7)
+
+    @field_validator("slides")
+    @classmethod
+    def shape(cls, v: list[Slide]) -> list[Slide]:
+        if v[0].kind != "hook":
+            raise ValueError("첫 장은 hook 이어야 해요")
+        if v[-1].kind != "outro":
+            raise ValueError("마지막 장은 outro 여야 해요")
+        for s in v:
+            if s.kind == "item" and not (s.source_name and s.source_url):
+                raise ValueError(f"출처가 없는 항목이 있어요: {s.title}")
+        return v

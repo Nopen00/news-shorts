@@ -1,0 +1,103 @@
+"""원고의 각 장을 1080x1920 PNG로 만든다.
+
+기본은 HTML/CSS 템플릿을 Playwright(Chromium)로 캡처한다. 글자가 상자를 넘치면 오류로 멈춘다.
+Chromium이 없는 곳에서 흐름만 시험할 때는 engine="pil" 로 간단한 그림을 만든다.
+"""
+from __future__ import annotations
+
+from datetime import date
+from pathlib import Path
+
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+
+from .schema import Short
+
+W, H = 1080, 1920
+BRAND = "개발자 뉴스 1분 요약"
+TEMPLATES = Path(__file__).parent / "templates"
+
+
+def _date_label(iso: str) -> str:
+    d = date.fromisoformat(iso)
+    return f"{d.year}년 {d.month}월 {d.day}일"
+
+
+def render_html(short: Short, out_dir: Path) -> list[Path]:
+    from playwright.sync_api import sync_playwright
+
+    env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=select_autoescape(["html", "j2"]))
+    tpl = env.get_template("card.html.j2")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    paths: list[Path] = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
+        for i, slide in enumerate(short.slides):
+            html = tpl.render(slide=slide, index=i, total=len(short.slides),
+                              date_label=_date_label(short.date), brand=BRAND)
+            page.set_content(html, wait_until="networkidle")
+            page.evaluate("document.fonts.ready")
+            overflow = page.evaluate("(() => { const b = document.getElementById('box'); return b.scrollHeight > b.clientHeight; })()")
+            if overflow:
+                raise ValueError(f"{i + 1}번째 장의 글자가 화면을 넘쳐요: {slide.title}")
+            path = out_dir / f"slide{i:02d}.png"
+            page.screenshot(path=str(path), full_page=False)
+            paths.append(path)
+        browser.close()
+    return paths
+
+
+def render_pil(short: Short, out_dir: Path, font_path: str) -> list[Path]:
+    """Chromium 없이 흐름을 시험하는 용도. 실제 영상은 render_html 을 쓴다."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    def font(size: int):
+        return ImageFont.truetype(font_path, size)
+
+    def wrap(draw, text, f, maxw):
+        lines, cur = [], ""
+        for w in text.split(" "):
+            t = f"{cur} {w}" if cur else w
+            if draw.textlength(t, font=f) <= maxw:
+                cur = t
+                continue
+            if cur:
+                lines.append(cur)
+            cur = w
+        if cur:
+            lines.append(cur)
+        return lines
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    paths = []
+    n = len(short.slides)
+    for i, s in enumerate(short.slides):
+        im = Image.new("RGB", (W, H), (14, 21, 28))
+        d = ImageDraw.Draw(im)
+        d.text((88, 150), _date_label(short.date), font=font(40), fill=(143, 161, 179))
+        d.text((88, 206), BRAND, font=font(52), fill=(242, 246, 250))
+        y = 560
+        if s.tag:
+            d.text((88, y), s.tag, font=font(44), fill=(111, 177, 255))
+            y += 110
+        for line in wrap(d, s.title, font(84), W - 176):
+            d.text((88, y), line, font=font(84), fill=(255, 255, 255))
+            y += 108
+        y += 50
+        for b in s.body:
+            d.ellipse((92, y + 28, 112, y + 48), fill=(111, 177, 255))
+            for line in wrap(d, b, font(54), W - 230):
+                d.text((140, y), line, font=font(54), fill=(201, 212, 223))
+                y += 77
+            y += 26
+        if s.source_name:
+            d.text((88, 1630), f"출처: {s.source_name}", font=font(40), fill=(143, 161, 179))
+        seg = (W - 176 - 16 * (n - 1)) / n
+        for k in range(n):
+            x0 = 88 + k * (seg + 16)
+            d.rounded_rectangle((x0, 1756, x0 + seg, 1770), radius=7,
+                                fill=(111, 177, 255) if k <= i else (39, 51, 63))
+        p = out_dir / f"slide{i:02d}.png"
+        im.save(p)
+        paths.append(p)
+    return paths

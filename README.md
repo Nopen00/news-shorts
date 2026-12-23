@@ -1,0 +1,49 @@
+# news-shorts
+
+매일 저녁 개발자 뉴스 브리핑을 1분짜리 세로 영상(유튜브 쇼츠)으로 만들어 **비공개로** 올리는 자동화예요.
+공개 전환은 항상 직접 유튜브 스튜디오에서 해요.
+
+```
+저녁 브리핑(예약 작업) ─▶ shorts/YYYY-MM-DD.json 커밋
+                              │
+GitHub Actions ─▶ 원고 점검 ─▶ 카드 그림(HTML+Playwright) ─▶ 한국어 음성(Google TTS)
+                ─▶ MP4 합치기(ffmpeg) ─▶ 유튜브 비공개 업로드 ─▶ 디스코드 알림
+```
+
+## 폴더
+| 경로 | 하는 일 |
+|---|---|
+| `shorts/` | 날짜별 원고 JSON. 여기 파일이 올라오면 Actions가 돌아요 |
+| `prompts/shorts_script.md` | 저녁 브리핑이 원고를 만들 때 따르는 규칙(첫 문장, 캡션, 말투, 사실 검증) |
+| `newsshorts/schema.py` | 원고 형식 |
+| `newsshorts/check.py` | 길이·출처 점검(60초 넘으면 멈춤) |
+| `newsshorts/render.py` | 카드 그림 만들기. 글자가 넘치면 멈춤 |
+| `newsshorts/tts.py` | 음성 만들기. 키가 없으면 무음으로 시험 |
+| `newsshorts/video.py` | 그림+음성 → 1080x1920 MP4 |
+| `newsshorts/upload.py` | 유튜브 비공개 업로드 |
+| `scripts/get_youtube_token.py` | 업로드 권한 토큰을 내 PC에서 한 번 발급 |
+
+## 처음 한 번 준비할 것
+1. **Google Cloud 프로젝트**를 만들고 결제 수단을 등록해요(무료 한도 안이면 청구 없음).
+   - Cloud Text-to-Speech API 켜기 → API 키 만들기 → 키를 Text-to-Speech API만 쓰게 제한.
+   - YouTube Data API v3 켜기 → OAuth 동의 화면 설정 → OAuth 클라이언트(데스크톱 앱) 만들기.
+2. 내 PC에서 `python scripts/get_youtube_token.py` 를 실행해 토큰 세 개를 받아요.
+3. 이 저장소 **Settings > Secrets and variables > Actions** 에 넣어요.
+   - Secrets: `GOOGLE_TTS_API_KEY`, `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`, (선택) `DISCORD_WEBHOOK_URL`
+   - Variables: (선택) `TTS_VOICE` 예: `ko-KR-Neural2-A`, `AUTO_UPLOAD` = `true` 로 두면 원고가 올라올 때 바로 비공개 업로드
+4. **Actions 탭 > 뉴스 쇼츠 만들기 > Run workflow** 에서 `shorts/2026-12-22.json` 으로 시험해 보세요.
+   결과 영상은 실행 화면 아래 Artifacts 에서 내려받을 수 있어요.
+
+> OAuth 동의 화면이 "테스트" 상태면 refresh token 이 7일 뒤 만료될 수 있어요. 오래 쓰려면 "프로덕션"으로 바꿔 주세요.
+
+## 내 PC에서 돌려 보기
+```bash
+pip install -r requirements.txt
+python -m playwright install chromium
+python -m newsshorts.main shorts/2026-12-22.json          # out/ 에 영상 생성
+```
+
+## 지키는 것
+- 기사 문장, 사진, 영상, 로고는 쓰지 않고 내 말로 요약해요. 출처와 원문 링크는 설명란에 자동으로 들어가요.
+- 업로드는 항상 비공개(`YT_PRIVACY` 기본 private). 공개는 직접 해요.
+- 인스타 릴스는 나중에: 같은 MP4를 공개 주소(예: Cloudflare R2)에 올리고 Graph API로 게시. API 게시는 바로 공개되니 승인 단계를 앞에 둬요.

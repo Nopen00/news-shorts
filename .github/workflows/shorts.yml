@@ -1,0 +1,77 @@
+name: 뉴스 쇼츠 만들기
+
+on:
+  push:
+    branches: [main]
+    paths: ["shorts/*.json"]
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "원고 파일 경로 (예: shorts/2026-12-22.json)"
+        required: true
+      upload:
+        description: "유튜브에 비공개로 올리기"
+        type: boolean
+        default: false
+
+concurrency:
+  group: shorts
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: 원고 파일 고르기
+        id: pick
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "file=${{ inputs.script }}" >> "$GITHUB_OUTPUT"
+            echo "upload=${{ inputs.upload }}" >> "$GITHUB_OUTPUT"
+          else
+            f=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'shorts/*.json' | sort | tail -n 1)
+            echo "file=$f" >> "$GITHUB_OUTPUT"
+            echo "upload=${{ vars.AUTO_UPLOAD == 'true' }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 도구 설치
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg fonts-noto-cjk
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: 영상 만들기
+        env:
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+          TTS_VOICE: ${{ vars.TTS_VOICE }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          test -n "${{ steps.pick.outputs.file }}" || { echo "원고 파일이 없어요"; exit 1; }
+          args=""
+          if [ "${{ steps.pick.outputs.upload }}" = "true" ]; then args="--upload"; fi
+          python -m newsshorts.main "${{ steps.pick.outputs.file }}" $args
+
+      - name: 결과 영상 내려받을 수 있게 남기기
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shorts
+          path: |
+            out/**/*.mp4
+            out/**/youtube.txt
+            out/**/slides/*.png
+          retention-days: 14
