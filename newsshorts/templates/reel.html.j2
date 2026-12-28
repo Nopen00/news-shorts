@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  /* 움직이는 릴스 화면. CSS 애니메이션 대신 setT(t)로 매 프레임 상태를 정해서, 몇 번 찍어도 같은 영상이 나온다. */
+  :root{--bg:#0a0f0c;--ink:#f4f7f2;--sub:#c9d2c6;--mute:#8a968a;--accent:#c6f432;--card:#f1f7e6;--cardink:#141a12;--line:#243024}
+  *{box-sizing:border-box;margin:0}
+  html,body{width:1080px;height:1920px;background:var(--bg);color:var(--ink);overflow:hidden;
+    font-family:Pretendard,'Noto Sans CJK KR','Noto Sans KR',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+  .bg{position:absolute;inset:0;background-image:radial-gradient(rgba(198,244,50,.13) 2.2px,transparent 2.6px);background-size:28px 28px}
+  .glow{position:absolute;left:-200px;right:-200px;top:820px;height:700px;background:radial-gradient(ellipse at center,rgba(198,244,50,.12),transparent 65%)}
+  .bar{position:absolute;left:72px;right:72px;top:96px;display:flex;gap:14px}
+  .bar i{flex:1;height:10px;border-radius:5px;background:var(--line)}
+  .bar i.on{background:var(--accent)}
+  .kicker{position:absolute;left:72px;top:140px;font-size:38px;color:var(--mute);font-weight:600}
+  .box{position:absolute;left:72px;right:72px;top:250px;height:1070px;overflow:hidden}
+  .tag{display:inline-block;font-size:42px;font-weight:800;padding:10px 30px;border-radius:999px;background:var(--accent);color:#0a0f0c;margin-bottom:36px}
+  h1{font-size:{{ 104 if slide.kind == 'hook' else 86 }}px;line-height:1.22;font-weight:900;letter-spacing:-.03em}
+  h1 .hl{color:var(--accent)}
+  .card{margin-top:56px;background:var(--card);color:var(--cardink);border-radius:36px;padding:44px 48px;box-shadow:0 0 0 3px rgba(198,244,50,.35),0 30px 80px rgba(0,0,0,.45)}
+  .card .row{font-size:52px;line-height:1.38;font-weight:800;padding:10px 0;color:rgba(20,26,18,.32)}
+  .card .row.on{color:var(--cardink)}
+  .card .row.now span{background:linear-gradient(transparent 62%,rgba(198,244,50,.85) 62%)}
+  .chips{display:flex;flex-wrap:wrap;gap:18px;margin-top:56px}
+  .chips b{font-size:46px;font-weight:800;padding:16px 30px;border-radius:24px;background:#18211a;border:3px solid #2f3d2f;color:var(--sub)}
+  .chips b.on{border-color:var(--accent);color:var(--ink)}
+  .sub{position:absolute;left:60px;right:60px;top:1380px;text-align:center;font-size:70px;font-weight:900;letter-spacing:-.02em;line-height:1.25;
+       text-shadow:0 4px 18px rgba(0,0,0,.8)}
+  .sub span{color:rgba(244,247,242,.26)}
+  .sub span.said{color:var(--ink)}
+  .sub span.now{color:var(--accent)}
+  .info{position:absolute;left:60px;bottom:170px;max-width:720px;background:rgba(10,15,12,.85);border:2px solid #2a362a;border-radius:20px;
+        padding:16px 26px;font-size:32px;line-height:1.35;color:var(--sub);font-weight:600}
+  .info:before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--accent);margin-right:14px;vertical-align:middle}
+  .mascot{position:absolute;right:56px;bottom:130px;width:210px;height:230px}
+  .mascot img,.mascot svg{width:100%;height:100%;object-fit:contain}
+  .mascot .eye{transform-origin:center;transform-box:fill-box}
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="glow"></div>
+<div class="bar">{% for k in range(total) %}<i class="{{ 'on' if k <= index else '' }}"></i>{% endfor %}</div>
+<div class="kicker" data-in="0.00">{{ date_label }} · {{ brand }}</div>
+<div class="box" id="box">
+  {% if slide.tag %}<span class="tag" data-in="0.05">{{ slide.tag }}</span><br>{% endif %}
+  <h1 data-in="0.10">{{ title_html | safe }}</h1>
+  {% if slide.kind == 'item' and slide.body %}
+  <div class="card" data-in="0.35">
+    {% for b in slide.body %}<div class="row" data-row="{{ loop.index0 }}"><span>{{ b }}</span></div>{% endfor %}
+  </div>
+  {% elif slide.body %}
+  <div class="chips">{% for b in slide.body %}<b data-in="{{ '%.2f' % (0.35 + loop.index0 * 0.25) }}" data-row="{{ loop.index0 }}">{{ b }}</b>{% endfor %}</div>
+  {% endif %}
+</div>
+<div class="sub" id="sub"></div>
+{% if info %}<div class="info" data-in="0.20">{{ info }}</div>{% endif %}
+<div class="mascot" id="mascot">
+  {% if mascot_src %}<img src="{{ mascot_src }}" alt="">{% else %}
+  <!-- 임시 캐릭터 '커서'. assets/mascot.png 를 넣으면 그 그림으로 바뀐다. -->
+  <svg viewBox="0 0 210 230" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="105" cy="222" rx="70" ry="8" fill="rgba(0,0,0,.45)"/>
+    <rect x="30" y="40" width="150" height="170" rx="75" fill="#c6f432"/>
+    <rect x="52" y="78" width="106" height="74" rx="26" fill="#10160f"/>
+    <rect class="eye" x="74" y="96" width="18" height="30" rx="5" fill="#f4f7f2"/>
+    <rect class="eye" x="118" y="96" width="18" height="30" rx="5" fill="#f4f7f2"/>
+    <rect id="cursor" x="96" y="134" width="20" height="6" rx="3" fill="#c6f432"/>
+    <circle cx="105" cy="26" r="10" fill="#c6f432"/><rect x="101" y="26" width="8" height="18" fill="#c6f432"/>
+  </svg>{% endif %}
+</div>
+<script>
+const DUR = {{ duration }};
+const CHUNKS = {{ chunks_json | safe }};
+const ROWS = {{ (slide.body | length) }};
+const ease = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+function esc(s){return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function setT(t){
+  document.querySelectorAll('[data-in]').forEach(el => {
+    const k = ease((t - parseFloat(el.dataset.in)) / 0.35);
+    el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * 40}px)`;
+  });
+  // 본문 줄: 말이 진행되는 만큼 차례로 밝아진다
+  const p = DUR > 0 ? t / DUR : 1;
+  const active = Math.min(ROWS - 1, Math.floor(p * ROWS));
+  document.querySelectorAll('[data-row]').forEach(el => {
+    const i = parseInt(el.dataset.row);
+    el.classList.toggle('on', i <= active);
+    el.classList.toggle('now', i === active);
+  });
+  // 자막: 지금 말하는 줄만, 말한 단어는 흰색, 말하는 단어는 강조색
+  let c = CHUNKS.find(c => t >= c.s && t < c.e + 0.25) || (t >= (CHUNKS.at(-1)||{e:0}).e ? CHUNKS.at(-1) : null);
+  const sub = document.getElementById('sub');
+  sub.innerHTML = c ? c.words.map(w => `<span class="${t >= w.e ? 'said' : (t >= w.s ? 'now' : '')}">${esc(w.w)}</span>`).join(' ') : '';
+  // 캐릭터: 살짝 둥실, 가끔 눈 깜빡
+  const m = document.getElementById('mascot');
+  m.style.transform = `translateY(${Math.sin(t * Math.PI * 1.6) * 10}px)`;
+  const blink = (t % 2.6) < 0.12 ? 0.15 : 1;
+  m.querySelectorAll('.eye').forEach(e => e.style.transform = `scaleY(${blink})`);
+  const cur = document.getElementById('cursor'); if (cur) cur.style.opacity = (t % 1) < 0.5 ? 1 : 0.2;
+}
+window.setT = setT;
+setT(0);
+</script>
+</body>
+</html>

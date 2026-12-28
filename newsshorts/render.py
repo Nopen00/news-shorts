@@ -5,7 +5,14 @@ Chromium이 없는 곳에서 흐름만 시험할 때는 engine="pil" 로 간단�
 """
 from __future__ import annotations
 
+import base64
+import json
+import math
+import os
+import re
+import subprocess
 from datetime import date
+from html import escape
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -15,6 +22,7 @@ from .schema import Short
 W, H = 1080, 1920
 BRAND = "개발자 뉴스 1분 요약"
 TEMPLATES = Path(__file__).parent / "templates"
+ASSETS = Path(__file__).resolve().parent.parent / "assets"
 
 
 def _date_label(iso: str) -> str:
@@ -101,3 +109,93 @@ def render_pil(short: Short, out_dir: Path, font_path: str) -> list[Path]:
         im.save(p)
         paths.append(p)
     return paths
+
+
+# ---------------------------------------------------------------------------
+# 움직이는 릴스 화면 (style=reel)
+# ---------------------------------------------------------------------------
+
+def _title_html(slide) -> str:
+    """제목에서 강조할 말(slide.highlight)을 강조색으로. 없으면 hook 은 마지막 두 어절을 강조."""
+    t = slide.title
+    hl = slide.highlight
+    if not hl and slide.kind == "hook":
+        words = t.split()
+        hl = " ".join(words[-2:]) if len(words) > 2 else None
+    if hl and hl in t:
+        a, b = t.split(hl, 1)
+        return f"{escape(a)}<span class=\"hl\">{escape(hl)}</span>{escape(b)}"
+    return escape(t)
+
+
+def _info(short: Short, slide) -> str:
+    if slide.kind == "item" and slide.source_name:
+        return f"출처: {slide.source_name} · 원문을 읽고 내 말로 요약"
+    if slide.kind == "outro":
+        return f"{BRAND} · 매일 저녁"
+    return f"{_date_label(short.date)} 기준 · 화면은 설명 그림"
+
+
+def _mascot_src() -> str | None:
+    for name in ("mascot.png", "mascot.webp", "mascot.svg"):
+        f = ASSETS / name
+        if f.exists():
+            mime = {"png": "image/png", "webp": "image/webp", "svg": "image/svg+xml"}[f.suffix[1:]]
+            return f"data:{mime};base64," + base64.b64encode(f.read_bytes()).decode()
+    return None
+
+
+def render_motion(short: Short, voices: list[tuple[Path, float]], out_dir: Path, gap: float) -> list[Path]:
+    """장마다 움직이는 화면을 프레임으로 찍어 음성과 합친 MP4 조각을 만든다.
+
+    템플릿의 setT(t)가 t초의 화면 상태를 정하므로, 프레임마다 setT를 부르고 찍는다.
+    """
+    from playwright.sync_api import sync_playwright
+
+    from .timing import chunks, word_times
+
+    fps = int(os.environ.get("MOTION_FPS", "").strip() or "30")
+    env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=select_autoescape(["html", "j2"]))
+    tpl = env.get_template("reel.html.j2")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    seg_dir = out_dir.parent / "segments"
+    seg_dir.mkdir(parents=True, exist_ok=True)
+    mascot = _mascot_src()
+    segs: list[Path] = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
+        for i, (slide, (voice, dur)) in enumerate(zip(short.slides, voices, strict=True)):
+            seg_dur = dur + gap
+            cks = chunks(word_times(slide.say, dur))
+            html = tpl.render(slide=slide, index=i, total=len(short.slides), date_label=_date_label(short.date),
+                              brand=BRAND, title_html=_title_html(slide), info=_info(short, slide),
+                              mascot_src=mascot, duration=round(dur, 3),
+                              chunks_json=json.dumps(cks, ensure_ascii=False).replace("</", "<\\/"))
+            page.set_content(html, wait_until="networkidle")
+            page.evaluate("document.fonts.ready")
+            page.evaluate(f"setT({seg_dur})")
+            overflow = page.evaluate("(() => { const b = document.getElementById('box'); return b.scrollHeight > b.clientHeight; })()")
+            if overflow:
+                raise ValueError(f"{i + 1}번째 장의 글자가 화면을 넘쳐요: {slide.title}")
+            page.screenshot(path=str(out_dir / f"slide{i:02d}.png"))   # 카드뉴스·표지용 마지막 화면
+            seg = seg_dir / f"seg{i:02d}.mp4"
+            ff = subprocess.Popen([
+                "ffmpeg", "-y", "-loglevel", "error",
+                "-f", "image2pipe", "-framerate", str(fps), "-c:v", "mjpeg", "-i", "-",
+                "-i", str(voice),
+                "-filter_complex", "[1:a]aresample=48000,apad[a]",
+                "-map", "0:v", "-map", "[a]", "-t", f"{seg_dur:.3f}",
+                "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
+                "-r", str(fps), "-g", str(fps * 2), "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
+                str(seg)], stdin=subprocess.PIPE)
+            assert ff.stdin is not None
+            for f in range(math.ceil(seg_dur * fps)):
+                page.evaluate(f"setT({f / fps:.4f})")
+                ff.stdin.write(page.screenshot(type="jpeg", quality=90))
+            ff.stdin.close()
+            if ff.wait() != 0:
+                raise RuntimeError(f"{i + 1}번째 장 영상 만들기 실패")
+            segs.append(seg)
+        browser.close()
+    return segs

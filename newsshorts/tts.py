@@ -32,8 +32,8 @@ def _silence(path: Path, seconds: float) -> None:
 
 def synthesize(short: Short, out_dir: Path) -> list[tuple[Path, float]]:
     key = os.environ.get("GOOGLE_TTS_API_KEY", "").strip()
-    voice = os.environ.get("TTS_VOICE", DEFAULT_VOICE)
-    rate = float(os.environ.get("TTS_RATE", "1.08"))
+    voice = os.environ.get("TTS_VOICE", "").strip() or DEFAULT_VOICE
+    rate = float(os.environ.get("TTS_RATE", "").strip() or "1.12")
     out_dir.mkdir(parents=True, exist_ok=True)
     results = []
     for i, slide in enumerate(short.slides):

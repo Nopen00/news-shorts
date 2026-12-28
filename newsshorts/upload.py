@@ -15,7 +15,12 @@ SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
 
 
 def description(short: Short) -> str:
-    lines = [short.caption, ""]
+    lines = [short.caption]
+    if short.cta:
+        lines.append(short.cta)
+    if short.note:
+        lines.append(f"※ {short.note}")
+    lines.append("")
     for s in short.slides:
         if s.kind == "item" and s.source_url:
             lines.append(f"• {s.title}")
