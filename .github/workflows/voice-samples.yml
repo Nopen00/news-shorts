@@ -1,0 +1,24 @@
+name: 목소리 샘플 만들기
+
+on:
+  workflow_dispatch:
+    inputs:
+      text:
+        description: "읽을 문장 (비우면 기본 문장)"
+        required: false
+
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: 샘플 만들기
+        env:
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+          SAMPLE_TEXT: ${{ inputs.text }}
+        run: python scripts/voice_samples.py
