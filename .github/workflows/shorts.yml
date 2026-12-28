@@ -13,6 +13,11 @@ on:
         description: "유튜브에 비공개로 올리기"
         type: boolean
         default: false
+      style:
+        description: "화면 방식 (reel: 움직이는 화면+단어별 자막, card: 멈춘 카드)"
+        type: choice
+        options: [reel, card]
+        default: reel
 
 concurrency:
   group: shorts
@@ -55,6 +60,10 @@ jobs:
         env:
           GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
           TTS_VOICE: ${{ vars.TTS_VOICE }}
+          TTS_RATE: ${{ vars.TTS_RATE }}
+          MOTION_FPS: ${{ vars.MOTION_FPS }}
+          BGM_VOLUME: ${{ vars.BGM_VOLUME }}
+          SHORTS_STYLE: ${{ inputs.style || vars.SHORTS_STYLE || 'reel' }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
@@ -71,7 +80,7 @@ jobs:
         with:
           name: shorts
           path: |
-            out/**/*.mp4
+            out/*/shorts-*.mp4
             out/**/youtube.txt
             out/**/slides/*.png
           retention-days: 14

@@ -14,6 +14,7 @@ class Slide(BaseModel):
     title: str = Field(min_length=2, max_length=40)
     body: list[str] = Field(default_factory=list, max_length=3)
     say: str = Field(min_length=5, max_length=200, description="TTS가 읽을 문장. 숫자는 읽는 대로(5점6).")
+    highlight: str | None = Field(default=None, max_length=20, description="제목에서 강조색으로 칠할 말(제목 안에 있어야 함)")
     source_name: str | None = None
     source_url: HttpUrl | None = None
 
@@ -30,6 +31,8 @@ class Short(BaseModel):
     date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
     title: str = Field(max_length=90, description="유튜브 제목. #Shorts 는 자동으로 붙는다.")
     caption: str = Field(max_length=300, description="설명란 첫 줄(더보기 전에 보이는 부분).")
+    cta: str | None = Field(default=None, max_length=80, description="설명란 둘째 줄. 예: 저장해 두고 개발하는 친구한테 공유해 주세요.")
+    note: str | None = Field(default=None, max_length=160, description="설명란 ※ 주의 한 줄. 예: 버전과 날짜는 원문 기준이에요.")
     tags: list[str] = Field(default_factory=list, max_length=15)
     slides: list[Slide] = Field(min_length=3, max_length=7)
 
