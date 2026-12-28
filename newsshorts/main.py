@@ -47,7 +47,11 @@ def run(argv: list[str] | None = None) -> int:
     (out / "youtube.txt").write_text(f"{title(short)}\n\n{description(short)}\n", encoding="utf-8")
     print(f"영상 완성: {video} ({secs:.1f}초)")
 
-    if a.upload:
+    if a.upload and not all(os.environ.get(k, "").strip() for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")):
+        msg = f"{short.date} 쇼츠 영상은 만들었지만, 유튜브 토큰이 없어서 업로드는 건너뛰었어요."
+        print(msg)
+        notify(msg)
+    elif a.upload:
         vid = upload(short, video)
         msg = f"{short.date} 쇼츠를 비공개로 올렸어요. 확인 후 공개로 바꿔 주세요: https://studio.youtube.com/video/{vid}/edit"
         print(msg)

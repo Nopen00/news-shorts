@@ -41,7 +41,8 @@ jobs:
           else
             f=$(git show --name-only --diff-filter=AM --format= HEAD -- 'shorts/*.json' | sort | tail -n 1)
             echo "file=$f" >> "$GITHUB_OUTPUT"
-            echo "upload=${{ vars.AUTO_UPLOAD == 'true' }}" >> "$GITHUB_OUTPUT"
+            # 원고가 올라오면 기본으로 비공개 업로드까지(유튜브 토큰이 없으면 건너뜀). 끄려면 변수 AUTO_UPLOAD=false
+            echo "upload=${{ vars.AUTO_UPLOAD != 'false' }}" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: actions/setup-python@v5

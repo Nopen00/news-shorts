@@ -30,7 +30,7 @@ GitHub Actions ─▶ 원고 점검 ─▶ 카드 그림(HTML+Playwright) ─▶
 2. 내 PC에서 `python scripts/get_youtube_token.py` 를 실행해 토큰 세 개를 받아요.
 3. 이 저장소 **Settings > Secrets and variables > Actions** 에 넣어요.
    - Secrets: `GOOGLE_TTS_API_KEY`, `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`, (선택) `DISCORD_WEBHOOK_URL`
-   - Variables: (선택) `TTS_VOICE` 예: `ko-KR-Neural2-A`, `AUTO_UPLOAD` = `true` 로 두면 원고가 올라올 때 바로 비공개 업로드
+   - Variables: (선택) `TTS_VOICE` 예: `ko-KR-Neural2-A`, `AUTO_UPLOAD` = `false` 로 두면 원고가 올라와도 영상만 만들고 업로드는 안 해요(기본은 비공개 업로드, 토큰이 없으면 자동으로 건너뜀)
 4. **Actions 탭 > 뉴스 쇼츠 만들기 > Run workflow** 에서 `shorts/2026-12-22.json` 으로 시험해 보세요.
    결과 영상은 실행 화면 아래 Artifacts 에서 내려받을 수 있어요.
 
