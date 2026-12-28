@@ -45,6 +45,7 @@ def render_html(short: Short, out_dir: Path) -> list[Path]:
                               date_label=_date_label(short.date), brand=BRAND)
             page.set_content(html, wait_until="networkidle")
             page.evaluate("document.fonts.ready")
+            _check_captions(page, i, slide, cks, how)
             overflow = page.evaluate("(() => { const b = document.getElementById('box'); return b.scrollHeight > b.clientHeight; })()")
             if overflow:
                 raise ValueError(f"{i + 1}번째 장의 글자가 화면을 넘쳐요: {slide.title}")
@@ -136,6 +137,26 @@ def _info(short: Short, slide) -> str:
     return f"{_date_label(short.date)} 기준 · 화면은 설명 그림"
 
 
+def _check_captions(page, i: int, slide, cks: list[dict], how: str) -> None:
+    """이 장의 스크립트가 돌고, 자막 줄마다 이 장 대본의 말이 뜨는지 확인한다. 아니면 멈춘다."""
+    if page.evaluate("window.__slideNo") != i:
+        raise RuntimeError(f"{i + 1}번째 장 화면 스크립트가 안 돌았어요")
+    say_words = slide.say.split()
+    shown = []
+    for c in cks:
+        mid = (c["s"] + c["e"]) / 2
+        page.evaluate(f"setT({mid:.3f})")
+        text = page.evaluate("document.getElementById('sub').innerText").split()
+        now = page.evaluate("[...document.querySelectorAll('#sub span.now')].map(e => e.innerText)")
+        want = [w["w"] for w in c["words"]]
+        if text != want:
+            raise RuntimeError(f"{i + 1}번째 장 자막이 대본과 달라요: {text} / {want}")
+        if not now or now[0] not in say_words:
+            raise RuntimeError(f"{i + 1}번째 장 {mid:.1f}초에 칠해진 단어가 없어요")
+        shown.append(" ".join(text))
+    print(f"자막 확인 {i + 1}번째 장({how}, {len(cks)}줄): {shown[0]} … {shown[-1]}")
+
+
 def _item_index(short: Short, i: int) -> int:
     """i번째 장이 몇 번째 뉴스인지(0부터). hook은 -1(아무 칸도 안 켜짐), outro는 마지막 뉴스 번호(모두 켜짐)."""
     items = [k for k, s in enumerate(short.slides) if s.kind == "item"]
@@ -182,7 +203,8 @@ def render_motion(short: Short, voices: list[tuple[Path, float]], out_dir: Path,
     """
     from playwright.sync_api import sync_playwright
 
-    from .timing import chunks, word_times
+    from .timing import chunks, word_times, word_times_from_marks
+    from .tts import marks_path
 
     fps = int(os.environ.get("MOTION_FPS", "").strip() or "30")
     env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=select_autoescape(["html", "j2"]))
@@ -195,17 +217,24 @@ def render_motion(short: Short, voices: list[tuple[Path, float]], out_dir: Path,
     chapters = [s.chapter or s.highlight or s.tag or f"{k + 1}번" for k, s in enumerate(items)]
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page = browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
         for i, (slide, (voice, dur)) in enumerate(zip(short.slides, voices, strict=True)):
             seg_dur = dur + gap
-            cks = chunks(word_times(slide.say, dur))
-            html = tpl.render(slide=slide, index=_item_index(short, i), total=len(items), chapters=chapters,
+            mp = marks_path(voice)
+            if mp.exists():
+                words, how = word_times_from_marks(slide.say, json.loads(mp.read_text()), dur), "음성 시각"
+            else:
+                words, how = word_times(slide.say, dur), "글자 수 어림"
+            cks = chunks(words)
+            # 장마다 새 페이지. 같은 페이지에 다시 그리면 앞 장의 스크립트(const)가 남아 자막이 첫 장에 멈춘다.
+            page = browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
+            html = tpl.render(slide=slide, slide_no=i, index=_item_index(short, i), total=len(items), chapters=chapters,
                               date_label=_date_label(short.date),
                               brand=BRAND, title_html=_title_html(slide), info=_info(short, slide),
                               mascot_src=_mascot_src(slide), duration=round(dur, 3),
                               chunks_json=json.dumps(cks, ensure_ascii=False).replace("</", "<\\/"))
             page.set_content(html, wait_until="networkidle")
             page.evaluate("document.fonts.ready")
+            _check_captions(page, i, slide, cks, how)
             page.evaluate(f"setT({seg_dur})")
             overflow = page.evaluate("(() => { const b = document.getElementById('box'); return b.scrollHeight > b.clientHeight; })()")
             if overflow:
@@ -228,6 +257,7 @@ def render_motion(short: Short, voices: list[tuple[Path, float]], out_dir: Path,
             ff.stdin.close()
             if ff.wait() != 0:
                 raise RuntimeError(f"{i + 1}번째 장 영상 만들기 실패")
+            page.close()
             segs.append(seg)
         browser.close()
     return segs

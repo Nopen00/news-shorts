@@ -25,6 +25,17 @@ def word_times(say: str, duration: float) -> list[dict]:
     return out
 
 
+def word_times_from_marks(say: str, starts: list[float], duration: float) -> list[dict]:
+    """구글이 준 단어 시작 시각으로 [{w, s, e}]를 만든다. 끝은 다음 단어 시작(마지막은 음성 끝)."""
+    words = say.split()
+    out = []
+    for i, w in enumerate(words):
+        s = starts[i]
+        e = starts[i + 1] if i + 1 < len(words) else max(s + 0.2, duration - TAIL)
+        out.append({"w": w, "s": round(s, 3), "e": round(max(e, s + 0.05), 3)})
+    return out
+
+
 def chunks(words: list[dict]) -> list[dict]:
     """자막 줄 묶음 [{s, e, words:[...]}]. 문장부호에서 끊고, 길면 나눈다."""
     out: list[dict] = []

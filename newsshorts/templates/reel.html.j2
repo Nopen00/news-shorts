@@ -93,7 +93,7 @@ function setT(t){
     el.classList.toggle('now', i === active);
   });
   // 자막: 지금 말하는 줄만, 말한 단어는 흰색, 말하는 단어는 강조색
-  let c = CHUNKS.find(c => t >= c.s && t < c.e + 0.25) || (t >= (CHUNKS.at(-1)||{e:0}).e ? CHUNKS.at(-1) : null);
+  let c = null; for (const x of CHUNKS) { if (t >= x.s) c = x; }   // 마지막으로 시작된 줄을 띄운다
   const sub = document.getElementById('sub');
   sub.innerHTML = c ? c.words.map(w => `<span class="${t >= w.e ? 'said' : (t >= w.s ? 'now' : '')}">${esc(w.w)}</span>`).join(' ') : '';
   // 캐릭터: 살짝 둥실, 가끔 눈 깜빡
@@ -104,6 +104,7 @@ function setT(t){
   const cur = document.getElementById('cursor'); if (cur) cur.style.opacity = (t % 1) < 0.5 ? 1 : 0.2;
 }
 window.setT = setT;
+window.__slideNo = {{ slide_no }};
 setT(0);
 </script>
 </body>
