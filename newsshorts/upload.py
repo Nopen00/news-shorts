@@ -31,6 +31,8 @@ def description(short: Short) -> str:
 
 def title(short: Short) -> str:
     t = short.title.strip()
+    if short.edition == "security" and not t.startswith("[보안 편]"):
+        t = f"[보안 편] {t}"
     return t if "#shorts" in t.lower() else f"{t} #Shorts"[:100]
 
 

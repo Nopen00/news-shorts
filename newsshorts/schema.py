@@ -11,7 +11,7 @@ Pose = Literal["basic", "point", "surprise"]
 
 
 class Slide(BaseModel):
-    kind: Literal["hook", "item", "outro"]
+    kind: Literal["hook", "notice", "item", "outro"]  # notice: 보안 편 안내(인트로 바로 다음 장)
     tag: Tag | None = None
     title: str = Field(min_length=2, max_length=40)
     body: list[str] = Field(default_factory=list, max_length=5, description="item은 3줄까지, hook은 뉴스 개수만큼(5개까지)")
@@ -38,8 +38,10 @@ class Short(BaseModel):
     caption: str = Field(max_length=300, description="설명란 첫 줄(더보기 전에 보이는 부분).")
     cta: str | None = Field(default=None, max_length=80, description="설명란 둘째 줄. 예: 저장해 두고 개발하는 친구한테 공유해 주세요.")
     note: str | None = Field(default=None, max_length=160, description="설명란 ※ 주의 한 줄. 예: 버전과 날짜는 원문 기준이에요.")
+    edition: Literal["main", "security"] = Field(default="main", description="main 본편, security 보안 편(파일 이름 YYYY-MM-DD-security.json)")
+    security_split: int | None = Field(default=None, ge=3, description="본편에만: 보안 소식 N개를 보안 편으로 따로 뺐으면 그 개수. 이때 본편 인트로나 마지막 장 say에 안내가 꼭 들어가야 한다")
     tags: list[str] = Field(default_factory=list, max_length=15)
-    slides: list[Slide] = Field(min_length=3, max_length=7)
+    slides: list[Slide] = Field(min_length=3, max_length=8)  # hook + (notice) + 뉴스 5개 + outro
 
     @field_validator("slides")
     @classmethod

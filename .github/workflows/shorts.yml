@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       script:
-        description: "원고 파일 경로 (예: shorts/2026-12-22.json)"
+        description: "원고 파일 경로. 여러 개면 띄어쓰기로 (예: shorts/2026-12-29.json shorts/2026-12-29-security.json)"
         required: true
       upload:
         description: "유튜브에 비공개로 올리기"
@@ -36,13 +36,14 @@ jobs:
 
       - name: 원고 파일 고르기
         id: pick
+        # 원고는 하루 1개(본편) 또는 2개(본편 + YYYY-MM-DD-security.json 보안 편). 한 커밋에 올라온 원고를 모두 만든다.
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "file=${{ inputs.script }}" >> "$GITHUB_OUTPUT"
+            echo "files=${{ inputs.script }}" >> "$GITHUB_OUTPUT"
             echo "upload=${{ inputs.upload }}" >> "$GITHUB_OUTPUT"
           else
-            f=$(git show --name-only --diff-filter=AM --format= HEAD -- 'shorts/*.json' | sort | tail -n 1)
-            echo "file=$f" >> "$GITHUB_OUTPUT"
+            f=$(git show --name-only --diff-filter=AM --format= HEAD -- 'shorts/*.json' | sort | tr '\n' ' ')
+            echo "files=$f" >> "$GITHUB_OUTPUT"
             # 원고가 올라오면 기본으로 비공개 업로드까지(유튜브 토큰이 없으면 건너뜀). 끄려면 변수 AUTO_UPLOAD=false
             echo "upload=${{ vars.AUTO_UPLOAD != 'false' }}" >> "$GITHUB_OUTPUT"
           fi
@@ -72,23 +73,29 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
-          test -n "${{ steps.pick.outputs.file }}" || { echo "원고 파일이 없어요"; exit 1; }
+          files="${{ steps.pick.outputs.files }}"
+          test -n "$files" || { echo "원고 파일이 없어요"; exit 1; }
+          python -m newsshorts.check $files          # 둘 다 검사를 통과해야 하나라도 만든다
           args=""
           if [ "${{ steps.pick.outputs.upload }}" = "true" ]; then args="--upload"; fi
-          python -m newsshorts.main "${{ steps.pick.outputs.file }}" $args
+          for f in $files; do python -m newsshorts.main "$f" $args; done
 
       - name: 리뷰용 장면 모음 남기기
         # 처음 3초는 1초마다, 그 뒤 3초마다 뽑은 장면 모음(PNG)과 음성 시간 기록(JSON)을 main에 커밋.
         # 저녁 리뷰 작업이 이걸 보고 reviews/날짜.md를 쓰고, 다음 원고가 그 리뷰를 참고한다.
         # 이 커밋은 shorts/*.json 이 아니고 [skip ci]도 붙어서 빌드를 다시 돌리지 않는다.
         run: |
-          d=$(basename "${{ steps.pick.outputs.file }}" .json)
-          python scripts/review_frames.py "out/$d/shorts-$d.mp4" "reviews/frames/$d.png" "out/$d/tts.json"
-          cp "out/$d/tts.json" "reviews/frames/$d.tts.json"
+          names=""
+          for f in ${{ steps.pick.outputs.files }}; do
+            d=$(basename "$f" .json)        # 2026-12-29 또는 2026-12-29-security
+            python scripts/review_frames.py "out/$d/shorts-$d.mp4" "reviews/frames/$d.png" "out/$d/tts.json"
+            cp "out/$d/tts.json" "reviews/frames/$d.tts.json"
+            git add "reviews/frames/$d.png" "reviews/frames/$d.tts.json"
+            names="$names $d"
+          done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "reviews/frames/$d.png" "reviews/frames/$d.tts.json"
-          git commit -q -m "리뷰용 장면 모음 $d [skip ci]" || { echo "바뀐 게 없어요"; exit 0; }
+          git commit -q -m "리뷰용 장면 모음$names [skip ci]" || { echo "바뀐 게 없어요"; exit 0; }
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
 
       - name: 결과 영상 내려받을 수 있게 남기기

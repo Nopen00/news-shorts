@@ -12,7 +12,7 @@ import os
 import sys
 from pathlib import Path
 
-from .check import check
+from .check import check_file
 from .notify import notify
 from .render import render_html, render_motion, render_pil
 from .schema import Short
@@ -29,7 +29,7 @@ def _write_tts_log(short: Short, voices, path: Path) -> None:
         mp = marks_path(voice)
         starts = json.loads(mp.read_text()) if mp.exists() else None
         words = s.say.split()
-        name = s.chapter or ("인트로" if s.kind == "hook" else "끝" if s.kind == "outro" else s.title[:12])
+        name = s.chapter or {"hook": "인트로", "notice": "보안 편 안내", "outro": "끝"}.get(s.kind) or s.title[:12]
         slides.append({
             "no": i + 1, "kind": s.kind, "name": name,
             "start": round(t, 2), "voice_seconds": round(dur, 2), "chars": len(s.say), "say": s.say,
@@ -51,12 +51,11 @@ def run(argv: list[str] | None = None) -> int:
     ap.add_argument("--upload", action="store_true")
     a = ap.parse_args(argv)
 
-    short = Short.model_validate(json.loads(a.script.read_text(encoding="utf-8")))
-    for w in check(short):
-        print("주의:", w)
-    out = a.out / short.date
+    short = check_file(a.script)
+    key = a.script.stem                     # 2026-12-29 또는 2026-12-29-security
+    out = a.out / key
     voices = synthesize(short, out / "voice")
-    video = out / f"shorts-{short.date}.mp4"
+    video = out / f"shorts-{key}.mp4"
     if a.style == "reel" and a.engine == "html":
         segs = render_motion(short, voices, out / "slides", GAP)
         secs = join(segs, video, bgm_path())
@@ -68,12 +67,12 @@ def run(argv: list[str] | None = None) -> int:
     print(f"영상 완성: {video} ({secs:.1f}초)")
 
     if a.upload and not all(os.environ.get(k, "").strip() for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")):
-        msg = f"{short.date} 쇼츠 영상은 만들었지만, 유튜브 토큰이 없어서 업로드는 건너뛰었어요."
+        msg = f"{key} 쇼츠 영상은 만들었지만, 유튜브 토큰이 없어서 업로드는 건너뛰었어요."
         print(msg)
         notify(msg)
     elif a.upload:
         vid = upload(short, video)
-        msg = f"{short.date} 쇼츠를 비공개로 올렸어요. 확인 후 공개로 바꿔 주세요: https://studio.youtube.com/video/{vid}/edit"
+        msg = f"{key} 쇼츠를 비공개로 올렸어요. 확인 후 공개로 바꿔 주세요: https://studio.youtube.com/video/{vid}/edit"
         print(msg)
         notify(msg)
     return 0

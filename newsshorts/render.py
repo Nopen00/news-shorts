@@ -162,7 +162,7 @@ def _item_index(short: Short, i: int) -> int:
     items = [k for k, s in enumerate(short.slides) if s.kind == "item"]
     if i in items:
         return items.index(i)
-    return -1 if short.slides[i].kind == "hook" else len(items) - 1
+    return -1 if short.slides[i].kind in ("hook", "notice") else len(items) - 1
 
 
 def _data_uri(f: Path) -> str:
@@ -173,7 +173,7 @@ def _data_uri(f: Path) -> str:
 def mascot_choice(slide) -> tuple[str, str]:
     """(색, 자세). 국내 소식은 초록(green), 해외 소식은 파랑(blue). hook·outro는 진행자인 초록.
     region이 비어 있으면 tag가 '해외'면 파랑, 그 밖은 초록. 자세가 비어 있으면 hook은 가리키기, 보안은 놀람, 나머지는 기본."""
-    if slide.kind in ("hook", "outro"):
+    if slide.kind in ("hook", "notice", "outro"):
         color = "green"
     elif slide.region:
         color = "green" if slide.region == "국내" else "blue"

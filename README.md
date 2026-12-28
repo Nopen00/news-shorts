@@ -13,7 +13,7 @@ GitHub Actions ─▶ 원고 점검 ─▶ 카드 그림(HTML+Playwright) ─▶
 ## 폴더
 | 경로 | 하는 일 |
 |---|---|
-| `shorts/` | 날짜별 원고 JSON. 여기 파일이 올라오면 Actions가 돌아요 |
+| `shorts/` | 날짜별 원고 JSON. 여기 파일이 올라오면 Actions가 돌아요. 보안 소식이 3개 이상인 날은 `YYYY-MM-DD-security.json` 보안 편이 하나 더 있어요 |
 | `prompts/shorts_script.md` | 저녁 브리핑이 원고를 만들 때 따르는 규칙(첫 문장, 캡션, 말투, 사실 검증) |
 | `newsshorts/schema.py` | 원고 형식 |
 | `newsshorts/check.py` | 길이·출처 점검(70초 넘으면 멈춤) |
