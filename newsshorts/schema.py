@@ -6,6 +6,8 @@ from typing import Literal
 from pydantic import BaseModel, Field, HttpUrl, field_validator
 
 Tag = Literal["AI", "보안", "릴리스", "국내", "해외"]
+Region = Literal["국내", "해외"]
+Pose = Literal["basic", "point", "surprise"]
 
 
 class Slide(BaseModel):
@@ -14,6 +16,8 @@ class Slide(BaseModel):
     title: str = Field(min_length=2, max_length=40)
     body: list[str] = Field(default_factory=list, max_length=3)
     say: str = Field(min_length=5, max_length=200, description="TTS가 읽을 문장. 숫자는 읽는 대로(5점6).")
+    region: Region | None = Field(default=None, description="국내 소식이면 초록 도마뱀, 해외 소식이면 파란 도마뱀이 나온다")
+    pose: Pose | None = Field(default=None, description="basic 기본, point 가리키기(핵심 숫자·제목), surprise 놀람(보안 사고·큰 발표)")
     highlight: str | None = Field(default=None, max_length=20, description="제목에서 강조색으로 칠할 말(제목 안에 있어야 함)")
     source_name: str | None = None
     source_url: HttpUrl | None = None

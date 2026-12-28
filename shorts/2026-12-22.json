@@ -21,7 +21,8 @@
         "에이전트 스킬 악성코드",
         "Git 2.98"
       ],
-      "say": "12월 22일 개발자 뉴스, 1분 안에 3개만 짚어볼게요."
+      "say": "12월 22일 개발자 뉴스, 1분 안에 3개만 짚어볼게요.",
+      "pose": "point"
     },
     {
       "kind": "item",
@@ -34,7 +35,9 @@
       "say": "첫 번째. 앤트로픽이 오퍼스 5점6과 소넷 5점6을 냈어요. 가격은 그대로인데, 생각 기능이 항상 켜져 있어서 끄는 요청을 보내던 코드는 오류가 날 수 있어요.",
       "source_name": "Anthropic",
       "source_url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
-      "highlight": "Opus 5.6"
+      "highlight": "Opus 5.6",
+      "region": "해외",
+      "pose": "point"
     },
     {
       "kind": "item",
@@ -47,7 +50,9 @@
       "say": "두 번째. 코딩 에이전트용 스킬 사이트에서 가짜 스킬 약 9100개가 발견됐어요. 설치하면 윈도우에서 비밀번호와 쿠키를 훔쳐 가요. 인기 순위만 보고 설치하지 마세요.",
       "source_name": "JFrog 연구팀",
       "source_url": "https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/",
-      "highlight": "9100개"
+      "highlight": "9100개",
+      "region": "해외",
+      "pose": "surprise"
     },
     {
       "kind": "item",
@@ -60,7 +65,9 @@
       "say": "세 번째. 깃 2점98이 나왔어요. 큰 저장소의 푸시가 빨라졌고, 3점0부터는 해시가 SHA 256으로 바뀌어서 커밋 아이디가 64자가 돼요.",
       "source_name": "GitHub 블로그",
       "source_url": "https://blog.github.com/open-source/git/highlights-from-git-2-98/",
-      "highlight": "Git 2.98"
+      "highlight": "Git 2.98",
+      "region": "해외",
+      "pose": "basic"
     },
     {
       "kind": "outro",
@@ -68,7 +75,8 @@
       "body": [
         "매일 저녁 개발자 뉴스 1분 요약"
       ],
-      "say": "원문 링크는 설명란에 있어요. 내일 또 만나요."
+      "say": "원문 링크는 설명란에 있어요. 내일 또 만나요.",
+      "pose": "basic"
     }
   ],
   "cta": "저장해 두고, 에이전트 스킬 깔아 쓰는 친구한테 공유해 주세요.",

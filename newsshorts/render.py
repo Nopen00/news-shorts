@@ -136,12 +136,34 @@ def _info(short: Short, slide) -> str:
     return f"{_date_label(short.date)} 기준 · 화면은 설명 그림"
 
 
-def _mascot_src() -> str | None:
+def _data_uri(f: Path) -> str:
+    mime = {"png": "image/png", "webp": "image/webp", "svg": "image/svg+xml"}[f.suffix[1:]]
+    return f"data:{mime};base64," + base64.b64encode(f.read_bytes()).decode()
+
+
+def mascot_choice(slide) -> tuple[str, str]:
+    """(색, 자세). 국내 소식은 초록(green), 해외 소식은 파랑(blue). hook·outro는 진행자인 초록.
+    region이 비어 있으면 tag가 '해외'면 파랑, 그 밖은 초록. 자세가 비어 있으면 hook은 가리키기, 보안은 놀람, 나머지는 기본."""
+    if slide.kind in ("hook", "outro"):
+        color = "green"
+    elif slide.region:
+        color = "green" if slide.region == "국내" else "blue"
+    else:
+        color = "blue" if slide.tag == "해외" else "green"
+    pose = slide.pose or ("point" if slide.kind == "hook" else "surprise" if slide.tag == "보안" else "basic")
+    return color, pose
+
+
+def _mascot_src(slide=None) -> str | None:
+    if slide is not None:
+        color, pose = mascot_choice(slide)
+        for f in (ASSETS / "mascots" / f"{color}-{pose}.svg", ASSETS / "mascots" / f"{color}-basic.svg"):
+            if f.exists():
+                return _data_uri(f)
     for name in ("mascot.png", "mascot.webp", "mascot.svg"):
         f = ASSETS / name
         if f.exists():
-            mime = {"png": "image/png", "webp": "image/webp", "svg": "image/svg+xml"}[f.suffix[1:]]
-            return f"data:{mime};base64," + base64.b64encode(f.read_bytes()).decode()
+            return _data_uri(f)
     return None
 
 
@@ -160,7 +182,6 @@ def render_motion(short: Short, voices: list[tuple[Path, float]], out_dir: Path,
     out_dir.mkdir(parents=True, exist_ok=True)
     seg_dir = out_dir.parent / "segments"
     seg_dir.mkdir(parents=True, exist_ok=True)
-    mascot = _mascot_src()
     segs: list[Path] = []
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -170,7 +191,7 @@ def render_motion(short: Short, voices: list[tuple[Path, float]], out_dir: Path,
             cks = chunks(word_times(slide.say, dur))
             html = tpl.render(slide=slide, index=i, total=len(short.slides), date_label=_date_label(short.date),
                               brand=BRAND, title_html=_title_html(slide), info=_info(short, slide),
-                              mascot_src=mascot, duration=round(dur, 3),
+                              mascot_src=_mascot_src(slide), duration=round(dur, 3),
                               chunks_json=json.dumps(cks, ensure_ascii=False).replace("</", "<\\/"))
             page.set_content(html, wait_until="networkidle")
             page.evaluate("document.fonts.ready")
