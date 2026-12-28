@@ -16,7 +16,7 @@ from .check import CPS
 from .schema import Short
 
 API = "https://texttospeech.googleapis.com/v1/text:synthesize"
-DEFAULT_VOICE = "ko-KR-Neural2-C"   # 바꾸려면 TTS_VOICE 환경 변수 (예: ko-KR-Neural2-A)
+DEFAULT_VOICE = "ko-KR-Wavenet-D"   # 바꾸려면 TTS_VOICE 환경 변수 (예: ko-KR-Neural2-A)
 
 
 def _duration(path: Path) -> float:
