@@ -26,6 +26,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # 리뷰용 장면 모음을 reviews/frames 에 커밋
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -74,6 +76,20 @@ jobs:
           args=""
           if [ "${{ steps.pick.outputs.upload }}" = "true" ]; then args="--upload"; fi
           python -m newsshorts.main "${{ steps.pick.outputs.file }}" $args
+
+      - name: 리뷰용 장면 모음 남기기
+        # 처음 3초는 1초마다, 그 뒤 3초마다 뽑은 장면 모음(PNG)과 음성 시간 기록(JSON)을 main에 커밋.
+        # 저녁 리뷰 작업이 이걸 보고 reviews/날짜.md를 쓰고, 다음 원고가 그 리뷰를 참고한다.
+        # 이 커밋은 shorts/*.json 이 아니고 [skip ci]도 붙어서 빌드를 다시 돌리지 않는다.
+        run: |
+          d=$(basename "${{ steps.pick.outputs.file }}" .json)
+          python scripts/review_frames.py "out/$d/shorts-$d.mp4" "reviews/frames/$d.png" "out/$d/tts.json"
+          cp "out/$d/tts.json" "reviews/frames/$d.tts.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "reviews/frames/$d.png" "reviews/frames/$d.tts.json"
+          git commit -q -m "리뷰용 장면 모음 $d [skip ci]" || { echo "바뀐 게 없어요"; exit 0; }
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
 
       - name: 결과 영상 내려받을 수 있게 남기기
         if: always()

@@ -16,12 +16,14 @@ GitHub Actions ─▶ 원고 점검 ─▶ 카드 그림(HTML+Playwright) ─▶
 | `shorts/` | 날짜별 원고 JSON. 여기 파일이 올라오면 Actions가 돌아요 |
 | `prompts/shorts_script.md` | 저녁 브리핑이 원고를 만들 때 따르는 규칙(첫 문장, 캡션, 말투, 사실 검증) |
 | `newsshorts/schema.py` | 원고 형식 |
-| `newsshorts/check.py` | 길이·출처 점검(60초 넘으면 멈춤) |
+| `newsshorts/check.py` | 길이·출처 점검(70초 넘으면 멈춤) |
 | `newsshorts/render.py` | 카드 그림 만들기. 글자가 넘치면 멈춤 |
 | `newsshorts/tts.py` | 음성 만들기. 키가 없으면 무음으로 시험 |
 | `newsshorts/video.py` | 그림+음성 → 1080x1920 MP4 |
 | `newsshorts/upload.py` | 유튜브 비공개 업로드 |
 | `scripts/get_youtube_token.py` | 업로드 권한 토큰을 내 PC에서 한 번 발급 |
+| `reviews/frames/` | 빌드마다 Actions가 남기는 리뷰용 장면 모음(`날짜.png`, 처음 3초는 1초마다, 그 뒤 3초마다)과 음성 시간 기록(`날짜.tts.json`). 저녁 리뷰가 이걸 보고 `reviews/날짜.md`를 쓰고, 다음 원고가 그 리뷰를 참고해요 |
+| `scripts/review_frames.py` | 영상에서 장면 모음 사진 만들기 |
 
 ## 처음 한 번 준비할 것
 1. **Google Cloud 프로젝트**를 만들고 결제 수단을 등록해요(무료 한도 안이면 청구 없음).

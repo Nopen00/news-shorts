@@ -21,6 +21,25 @@ from .upload import description, title, upload
 from .video import GAP, bgm_path, build, join
 
 
+def _write_tts_log(short: Short, voices, path: Path) -> None:
+    """리뷰용 음성 시간 기록: 장마다 영상 속 시작 초, 음성 길이, 단어별 시작 초(영상 기준), TTS 사용량."""
+    from .tts import USAGE, marks_path
+    slides, t = [], 0.0
+    for i, (s, (voice, dur)) in enumerate(zip(short.slides, voices, strict=True)):
+        mp = marks_path(voice)
+        starts = json.loads(mp.read_text()) if mp.exists() else None
+        words = s.say.split()
+        name = s.chapter or ("인트로" if s.kind == "hook" else "끝" if s.kind == "outro" else s.title[:12])
+        slides.append({
+            "no": i + 1, "kind": s.kind, "name": name,
+            "start": round(t, 2), "voice_seconds": round(dur, 2), "chars": len(s.say), "say": s.say,
+            "word_starts": [{"w": w, "s": round(t + st, 2)} for w, st in zip(words, starts)] if starts else None,
+        })
+        t += dur + GAP
+    path.write_text(json.dumps({"date": short.date, "total_seconds": round(t, 2), "tts_usage": dict(USAGE),
+                                "slides": slides}, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def run(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("script", type=Path)
@@ -44,6 +63,7 @@ def run(argv: list[str] | None = None) -> int:
     else:
         images = render_html(short, out / "slides") if a.engine == "html" else render_pil(short, out / "slides", a.font)
         secs = build(images, voices, video)
+    _write_tts_log(short, voices, out / "tts.json")
     (out / "youtube.txt").write_text(f"{title(short)}\n\n{description(short)}\n", encoding="utf-8")
     print(f"영상 완성: {video} ({secs:.1f}초)")
 
