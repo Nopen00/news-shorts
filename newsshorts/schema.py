@@ -14,10 +14,11 @@ class Slide(BaseModel):
     kind: Literal["hook", "item", "outro"]
     tag: Tag | None = None
     title: str = Field(min_length=2, max_length=40)
-    body: list[str] = Field(default_factory=list, max_length=3)
+    body: list[str] = Field(default_factory=list, max_length=5, description="item은 3줄까지, hook은 뉴스 개수만큼(5개까지)")
     say: str = Field(min_length=5, max_length=200, description="TTS가 읽을 문장. 숫자는 읽는 대로(5점6).")
     region: Region | None = Field(default=None, description="국내 소식이면 초록 도마뱀, 해외 소식이면 파란 도마뱀이 나온다")
     pose: Pose | None = Field(default=None, description="basic 기본, point 가리키기(핵심 숫자·제목), surprise 놀람(보안 사고·큰 발표)")
+    chapter: str | None = Field(default=None, max_length=8, description="위쪽 챕터 줄에 뜨는 짧은 이름(예: CU스쿨). 비면 highlight를 쓴다")
     highlight: str | None = Field(default=None, max_length=20, description="제목에서 강조색으로 칠할 말(제목 안에 있어야 함)")
     source_name: str | None = None
     source_url: HttpUrl | None = None
@@ -48,6 +49,8 @@ class Short(BaseModel):
         if v[-1].kind != "outro":
             raise ValueError("마지막 장은 outro 여야 해요")
         for s in v:
+            if s.kind == "item" and len(s.body) > 3:
+                raise ValueError(f"뉴스 장의 본문은 3줄까지예요: {s.title}")
             if s.kind == "item" and not (s.source_name and s.source_url):
                 raise ValueError(f"출처가 없는 항목이 있어요: {s.title}")
         return v

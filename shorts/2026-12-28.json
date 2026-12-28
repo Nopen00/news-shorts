@@ -1,14 +1,30 @@
 {
   "date": "2026-12-28",
-  "title": "CU스쿨 4만 8천 명 정보 노출, LG CNS 고객사 유출, Vim 명령 실행 결함",
-  "caption": "국내 유출 사고 두 건과, 터미널 Vim을 지금 업데이트해야 하는 이유 1분 정리",
-  "tags": ["개발자뉴스", "IT뉴스", "보안", "개인정보유출", "Vim", "CVE", "개발자", "코딩"],
+  "title": "CU스쿨·LG CNS 유출, Vim 결함, 앤서블 갤럭시 중단, 제미나이 암호 차단",
+  "caption": "국내 유출 사고 두 건, 터미널 Vim 업데이트, 앤서블 갤럭시 중단 대처, 제미나이 새 차단 장치까지 1분 정리",
+  "tags": [
+    "개발자뉴스",
+    "IT뉴스",
+    "보안",
+    "개인정보유출",
+    "Vim",
+    "Ansible",
+    "Gemini",
+    "개발자",
+    "코딩"
+  ],
   "slides": [
     {
       "kind": "hook",
-      "title": "오늘 개발자가 알아야 할 소식 3개",
-      "body": ["CU스쿨 정보 노출", "LG CNS 고객사 유출", "Vim 명령 실행 결함"],
-      "say": "12월 28일 개발자 뉴스, 보안 소식 3개만 짚어볼게요.",
+      "title": "오늘 개발자가 알아야 할 소식 5개",
+      "body": [
+        "CU스쿨",
+        "LG CNS",
+        "Vim",
+        "앤서블",
+        "제미나이"
+      ],
+      "say": "12월 28일 개발자 뉴스, 1분 안에 5개 짚어볼게요.",
       "pose": "point"
     },
     {
@@ -16,45 +32,91 @@
       "tag": "보안",
       "title": "CU스쿨 앱 서버 침입, 약 4만 8천 명 정보 노출",
       "highlight": "4만 8천 명",
-      "body": ["점주와 근무자 이름, 전화번호, 점포 정보", "일부 근무자는 급여액까지, 1690건은 마스킹 안 됨"],
-      "say": "첫 번째. 편의점 점포 관리 앱 CU스쿨 서버가 뚫려 점주와 근무자 약 4만 8천 명의 정보가 노출됐어요. 일부는 급여액까지 나갔고, 천6백여 건은 마스킹도 안 돼 있었어요.",
+      "body": [
+        "점주와 근무자 이름, 전화번호, 점포 정보",
+        "일부 근무자는 급여액까지, 1690건은 마스킹 안 됨"
+      ],
+      "say": "첫 번째. 편의점 점포 관리 앱 CU스쿨 서버가 뚫려 점주와 근무자 약 4만 8천 명의 정보가 노출됐어요. 일부는 급여액까지 나갔고, 천6백여 건은 마스킹도 안 돼 있었어요. 사내 앱도 마스킹을 점검하세요.",
       "source_name": "보안뉴스",
       "source_url": "https://www.boannews.com/news/articleView.html?idxno=148285",
       "region": "국내",
-      "pose": "surprise"
+      "pose": "surprise",
+      "chapter": "CU스쿨"
     },
     {
       "kind": "item",
       "tag": "보안",
       "title": "LG CNS 지원 서비스 침입, 투썸 등 고객사 직원 정보 유출",
       "highlight": "LG CNS",
-      "body": ["주민번호, 급여 내역, 근태 기록까지", "위탁사가 뚫리면 고객사가 한꺼번에 위험해요"],
-      "say": "두 번째. LG CNS 지원 서비스에 외부 접근이 생겨 투썸플레이스 등 여러 고객사 직원 정보가 유출됐어요. 주민번호와 급여 내역까지 포함됐어요.",
+      "body": [
+        "주민번호, 급여 내역, 근태 기록까지",
+        "위탁사가 뚫리면 고객사가 한꺼번에 위험해요"
+      ],
+      "say": "두 번째. LG CNS 지원 서비스가 뚫려 투썸플레이스 등 여러 고객사 직원의 주민번호와 급여 내역이 유출됐어요. 위탁사의 접근 권한도 점검해 보세요.",
       "source_name": "보안뉴스",
       "source_url": "https://www.boannews.com/news/articleView.html?idxno=148284",
       "region": "국내",
-      "pose": "basic"
+      "pose": "basic",
+      "chapter": "LG CNS"
     },
     {
       "kind": "item",
       "tag": "보안",
       "title": "터미널 Vim, 파일만 열어도 명령 실행",
       "highlight": "Vim",
-      "body": ["CVE-2026-160591, 점수 8.5", "9.2.1608 이상으로 업데이트하세요"],
+      "body": [
+        "CVE-2026-160591, 점수 8.5",
+        "9.2.1608 이상으로 업데이트하세요"
+      ],
       "say": "세 번째. 터미널용 빔에서 조작된 파일을 열기만 해도 명령이 실행되는 결함이 나왔어요. 9점2점1608 이상으로 올리세요. 그래픽 버전은 괜찮아요.",
       "source_name": "The Hacker News",
       "source_url": "https://thehackernews.com/2026/12/vim-flaw-can-run-commands-when-users.html",
       "region": "해외",
+      "pose": "point",
+      "chapter": "Vim"
+    },
+    {
+      "kind": "item",
+      "tag": "보안",
+      "chapter": "앤서블",
+      "title": "앤서블 갤럭시, 보안 사고로 26일부터 중단",
+      "highlight": "앤서블 갤럭시",
+      "body": [
+        "복구 예정 시각은 아직 없어요",
+        "컬렉션은 깃 태그로 고정하거나 미리 받아 두세요"
+      ],
+      "say": "네 번째. 앤서블 갤럭시가 보안 사고로 26일부터 멈췄고 복구 시점이 없어요. 컬렉션은 깃 태그로 고정해 두세요.",
+      "source_name": "Ansible 포럼",
+      "source_url": "https://forum.ansible.com/t/galaxy-ansible-com-currently-down/47041",
+      "region": "해외",
       "pose": "point"
+    },
+    {
+      "kind": "item",
+      "tag": "AI",
+      "chapter": "제미나이",
+      "title": "제미나이, 암호 해독 요청 차단 장치 도입",
+      "highlight": "암호 해독",
+      "body": [
+        "널리 쓰는 암호를 깨려는 요청을 막아요",
+        "방어 작업과 교육은 계속 지원해요"
+      ],
+      "say": "다섯 번째. 구글이 제미나이에 암호 해독 요청 차단 장치를 넣었어요. 방어 작업과 교육은 계속 지원하지만, 정상 요청이 거절될 수도 있대요.",
+      "source_name": "Google DeepMind",
+      "source_url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
+      "region": "해외",
+      "pose": "basic"
     },
     {
       "kind": "outro",
       "title": "원문 링크는 설명란에 있어요",
-      "body": ["매일 저녁 개발자 뉴스 1분 요약"],
+      "body": [
+        "매일 저녁 개발자 뉴스 1분 요약"
+      ],
       "say": "원문 링크는 설명란에 있어요. 내일 또 만나요.",
       "pose": "basic"
     }
   ],
-  "cta": "저장해 두고, 터미널에서 Vim 쓰는 친구한테 공유해 주세요.",
+  "cta": "저장해 두고, 앤서블이나 Vim 쓰는 친구한테 공유해 주세요.",
   "note": "숫자와 버전은 각 원문 기준이에요. 화면은 설명 그림이에요."
 }

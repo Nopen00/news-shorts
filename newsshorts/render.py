@@ -136,6 +136,14 @@ def _info(short: Short, slide) -> str:
     return f"{_date_label(short.date)} 기준 · 화면은 설명 그림"
 
 
+def _item_index(short: Short, i: int) -> int:
+    """i번째 장이 몇 번째 뉴스인지(0부터). hook은 -1(아무 칸도 안 켜짐), outro는 마지막 뉴스 번호(모두 켜짐)."""
+    items = [k for k, s in enumerate(short.slides) if s.kind == "item"]
+    if i in items:
+        return items.index(i)
+    return -1 if short.slides[i].kind == "hook" else len(items) - 1
+
+
 def _data_uri(f: Path) -> str:
     mime = {"png": "image/png", "webp": "image/webp", "svg": "image/svg+xml"}[f.suffix[1:]]
     return f"data:{mime};base64," + base64.b64encode(f.read_bytes()).decode()
@@ -183,13 +191,16 @@ def render_motion(short: Short, voices: list[tuple[Path, float]], out_dir: Path,
     seg_dir = out_dir.parent / "segments"
     seg_dir.mkdir(parents=True, exist_ok=True)
     segs: list[Path] = []
+    items = [s for s in short.slides if s.kind == "item"]
+    chapters = [s.chapter or s.highlight or s.tag or f"{k + 1}번" for k, s in enumerate(items)]
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
         for i, (slide, (voice, dur)) in enumerate(zip(short.slides, voices, strict=True)):
             seg_dur = dur + gap
             cks = chunks(word_times(slide.say, dur))
-            html = tpl.render(slide=slide, index=i, total=len(short.slides), date_label=_date_label(short.date),
+            html = tpl.render(slide=slide, index=_item_index(short, i), total=len(items), chapters=chapters,
+                              date_label=_date_label(short.date),
                               brand=BRAND, title_html=_title_html(slide), info=_info(short, slide),
                               mascot_src=_mascot_src(slide), duration=round(dur, 3),
                               chunks_json=json.dumps(cks, ensure_ascii=False).replace("</", "<\\/"))
