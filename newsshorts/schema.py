@@ -34,7 +34,7 @@ class Slide(BaseModel):
 
 class Short(BaseModel):
     date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
-    title: str = Field(max_length=90, description="그날 핵심 한 줄(기록용). 유튜브 제목은 upload.py가 '12월 29일 개발자 뉴스 #2' 꼴로 만든다.")
+    title: str = Field(max_length=90, description="그날 핵심 한 줄(기록용). 유튜브 제목은 upload.py가 '12월 29일 개발자 뉴스 EP.2' 꼴로 만든다.")
     caption: str = Field(max_length=300, description="설명란 첫 줄(더보기 전에 보이는 부분).")
     cta: str | None = Field(default=None, max_length=80, description="설명란 둘째 줄. 예: 저장해 두고 개발하는 친구한테 공유해 주세요.")
     note: str | None = Field(default=None, max_length=160, description="설명란 ※ 주의 한 줄. 예: 버전과 날짜는 원문 기준이에요.")

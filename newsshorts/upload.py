@@ -29,7 +29,7 @@ def description(short: Short) -> str:
     return "\n".join(lines)
 
 
-FIRST = "2026-12-28"     # 채널에 처음 올라간 영상(#1). 그 전 원고는 샘플이라 세지 않는다
+FIRST = "2026-12-28"     # 채널에 처음 올라간 영상(EP.1). 그 전 원고는 샘플이라 세지 않는다
 
 
 def video_number(script: Path) -> int | None:
@@ -39,10 +39,10 @@ def video_number(script: Path) -> int | None:
 
 
 def title(short: Short, script: Path) -> str:
-    """예: 12월 29일 개발자 뉴스 #2 / 12월 29일 개발자 보안 뉴스 #3"""
+    """예: 12월 29일 개발자 뉴스 EP.2 / 12월 29일 개발자 보안 뉴스 EP.3"""
     _, m, d = map(int, short.date.split("-"))
     n = video_number(script)
-    return f"{m}월 {d}일 개발자 {'보안 ' if short.edition == 'security' else ''}뉴스" + (f" #{n}" if n else "")
+    return f"{m}월 {d}일 개발자 {'보안 ' if short.edition == 'security' else ''}뉴스" + (f" EP.{n}" if n else "")
 
 
 def upload(short: Short, video: Path, script: Path) -> str:
