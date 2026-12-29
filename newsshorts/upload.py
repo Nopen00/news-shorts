@@ -29,14 +29,23 @@ def description(short: Short) -> str:
     return "\n".join(lines)
 
 
-def title(short: Short) -> str:
-    t = short.title.strip()
-    if short.edition == "security" and not t.startswith("[보안 편]"):
-        t = f"[보안 편] {t}"
-    return t if "#shorts" in t.lower() else f"{t} #Shorts"[:100]
+FIRST = "2026-12-28"     # 채널에 처음 올라간 영상(#1). 그 전 원고는 샘플이라 세지 않는다
 
 
-def upload(short: Short, video: Path) -> str:
+def video_number(script: Path) -> int | None:
+    """몇 번째 영상인지. 원고 파일 순서로 세니 같은 원고를 다시 올려도 번호가 그대로다(본편 다음이 보안 편)."""
+    keys = sorted(p.stem for p in script.parent.glob("????-??-??*.json") if p.stem >= FIRST)
+    return keys.index(script.stem) + 1 if script.stem in keys else None
+
+
+def title(short: Short, script: Path) -> str:
+    """예: 12월 29일 개발자 뉴스 #2 / 12월 29일 개발자 보안 뉴스 #3"""
+    _, m, d = map(int, short.date.split("-"))
+    n = video_number(script)
+    return f"{m}월 {d}일 개발자 {'보안 ' if short.edition == 'security' else ''}뉴스" + (f" #{n}" if n else "")
+
+
+def upload(short: Short, video: Path, script: Path) -> str:
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
     from googleapiclient.http import MediaFileUpload
@@ -52,7 +61,7 @@ def upload(short: Short, video: Path) -> str:
     yt = build("youtube", "v3", credentials=creds, cache_discovery=False)
     body = {
         "snippet": {
-            "title": title(short),
+            "title": title(short, script),
             "description": description(short),
             "tags": short.tags,
             "categoryId": "28",           # 과학기술

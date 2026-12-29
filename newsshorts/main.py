@@ -63,7 +63,7 @@ def run(argv: list[str] | None = None) -> int:
         images = render_html(short, out / "slides") if a.engine == "html" else render_pil(short, out / "slides", a.font)
         secs = build(images, voices, video)
     _write_tts_log(short, voices, out / "tts.json")
-    (out / "youtube.txt").write_text(f"{title(short)}\n\n{description(short)}\n", encoding="utf-8")
+    (out / "youtube.txt").write_text(f"{title(short, a.script)}\n\n{description(short)}\n", encoding="utf-8")
     print(f"영상 완성: {video} ({secs:.1f}초)")
 
     if a.upload and not all(os.environ.get(k, "").strip() for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")):
@@ -71,7 +71,7 @@ def run(argv: list[str] | None = None) -> int:
         print(msg)
         notify(msg)
     elif a.upload:
-        vid = upload(short, video)
+        vid = upload(short, video, a.script)
         msg = f"{key} 쇼츠를 비공개로 올렸어요. 확인 후 공개로 바꿔 주세요: https://studio.youtube.com/video/{vid}/edit"
         print(msg)
         notify(msg)
