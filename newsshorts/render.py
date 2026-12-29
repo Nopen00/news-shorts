@@ -186,7 +186,8 @@ def mascot_choice(slide) -> tuple[str, str]:
 def _mascot_src(slide=None) -> str | None:
     if slide is not None:
         color, pose = mascot_choice(slide)
-        for f in (ASSETS / "mascots" / f"{color}-{pose}.svg", ASSETS / "mascots" / f"{color}-basic.svg"):
+        for name in (f"{color}-{pose}.png", f"{color}-basic.png", f"{color}-{pose}.svg", f"{color}-basic.svg"):
+            f = ASSETS / "mascots" / name
             if f.exists():
                 return _data_uri(f)
     for name in ("mascot.png", "mascot.webp", "mascot.svg"):
