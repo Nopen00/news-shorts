@@ -1,21 +1,25 @@
 {
  "date": "2026-12-29",
  "round": 0,
- "generated_at": "2026-12-29T14:03:45+09:00",
+ "basis": "원문",
+ "generated_at": "2026-12-29T14:51:20+09:00",
  "evaluators": {
   "claude": "ok",
   "gemini": "ok",
   "deepseek": "ok"
  },
- "candidate_count": 44,
+ "candidate_count": 46,
  "ranking": [
   {
    "rank": 1,
-   "title": "카카오클라우드, 관리자 계정 탈취로 개인정보 유출 - 액세스 키 등 인증정보도 유출 정황",
-   "url": "https://kakaocloud.com/more/notices/2240",
-   "source": "GeekNews",
+   "title": "[이슈 체크] 카카오클라우드 기반 전북 공공기관 9곳 업무시스템 해킹...카카오클라우드 침해 정황 확인보다 6일 앞서 발생",
+   "url": "https://www.dailysecu.com/news/articleView.html?idxno=210579",
+   "source": "데일리시큐",
    "date": "2026-12-29",
-   "discussion": "https://news.hada.io/topic?id=39913",
+   "also": [
+    "https://kakaocloud.com/more/notices/2240"
+   ],
+   "original_checked": true,
    "region": "국내",
    "votes": 3,
    "avg_score": 5.0,
@@ -25,37 +29,39 @@
     "deepseek": 5
    },
    "reasons": {
-    "claude": "카카오클라우드 관리자 계정 탈취, 비밀번호·액세스 키 교체 점검 필요",
-    "gemini": "카카오클라우드 관리자 탈취·액세스 키 유출 정황, 즉시 키 교체·점검 필요",
-    "deepseek": "카카오클라우드 관리자 계정 탈취·액세스 키 유출, 즉시 키 회전 필요"
+    "claude": "카카오클라우드 액세스키·시크릿키 유출 정황, 키 점검 시급",
+    "gemini": "카카오클라우드 관리자 계정·액세스키 유출 정황과 공공기관 9곳 선행 침해 확인, 키 교체 시급",
+    "deepseek": "카카오클라우드 관리자 계정·액세스키 유출 정황, 키 교체 시급"
    }
   },
   {
    "rank": 2,
-   "title": "Mistral AI discloses breach, asks users to rotate credentials",
-   "url": "https://www.bleepingcomputer.com/news/security/mistral-ai-urges-vibe-sandbox-users-to-rotate-creds-after-breach/",
-   "source": "BleepingComputer",
+   "title": "Citrix Says Hacker Stole Customer Data in Endpoint Management Cloud Breach, Urges Credential Rotation",
+   "url": "https://thehackernews.com/2026/12/citrix-says-hacker-stole-customer-data.html",
+   "source": "The Hacker News",
    "date": "2026-12-29",
+   "original_checked": true,
    "region": "해외",
    "votes": 3,
-   "avg_score": 4.67,
+   "avg_score": 5.0,
    "scores": {
     "claude": 5,
     "gemini": 5,
-    "deepseek": 4
+    "deepseek": 5
    },
    "reasons": {
-    "claude": "Mistral Vibe 샌드박스 침해, 사용자는 인증정보 즉시 교체",
-    "gemini": "Mistral AI 샌드박스 침해 발생, 이용 개발자의 즉각적 인증정보 교체 필요",
-    "deepseek": "Mistral AI 샌드박스 침해, 고객 자격증명 교체 권고"
+    "claude": "Citrix 클라우드 고객 데이터 탈취, 저장된 모든 자격증명 교체 필요",
+    "gemini": "클라우드 침해로 AD·Entra ID·API 키 등 모든 고객 자격 증명 즉시 교체 권고",
+    "deepseek": "Citrix CEM 침해로 모든 고객 자격증명 교체 권고"
    }
   },
   {
    "rank": 3,
-   "title": "Anthropic engineer confirms putting a trojan in Claude Desktop",
-   "url": "https://twitter.com/addyosmani/status/2137276318526148657",
-   "source": "Hacker News",
-   "date": "2026-12-28",
+   "title": "PaperCut Ships Urgent Patches After Attackers Chain Up to 4 Flaws for Remote Code Execution",
+   "url": "https://thehackernews.com/2026/12/papercut-ships-urgent-patches-after.html",
+   "source": "The Hacker News",
+   "date": "2026-12-29",
+   "original_checked": true,
    "region": "해외",
    "votes": 3,
    "avg_score": 4.67,
@@ -65,59 +71,63 @@
     "deepseek": 5
    },
    "reasons": {
-    "claude": "Claude Desktop 트로이목마 주장 확산, 제목만 확인돼 원문 검증 필요",
-    "gemini": "Claude Desktop 트로이목마 삽입 확인, 개발자 도구 보안 신뢰에 큰 파장",
-    "deepseek": "HN 2968점 화제, Claude Desktop 트로전 의혹 확인…AI 도구 신뢰 타격"
+    "claude": "PaperCut 취약점 연쇄 악용 RCE, 26.0.8·25.0.15 패치 필요",
+    "gemini": "실제 RCE 공격에 악용된 치명적 취약점 포함 7건 수정, 26.0.8·25.0.15 즉시 패치 필요",
+    "deepseek": "PaperCut 실제 공격 확인, 26.0.8·25.0.15 긴급 패치 필요"
    }
   },
   {
    "rank": 4,
-   "title": "FastAPI에 FastMCP 기반 MCP 서버 기능 추가",
-   "url": "https://fastapi.tiangolo.com/tutorial/mcp/",
-   "source": "GeekNews",
+   "title": "Mistral AI discloses breach, asks users to rotate credentials",
+   "url": "https://www.bleepingcomputer.com/news/security/mistral-ai-urges-vibe-sandbox-users-to-rotate-creds-after-breach/",
+   "source": "BleepingComputer",
    "date": "2026-12-29",
-   "discussion": "https://news.hada.io/topic?id=39898",
+   "original_checked": true,
    "region": "해외",
    "votes": 3,
-   "avg_score": 4.33,
+   "avg_score": 4.0,
    "scores": {
     "claude": 4,
-    "gemini": 5,
-    "deepseek": 4
-   },
-   "reasons": {
-    "claude": "FastAPI에 MCP 서버 기능 추가, 기존 API를 AI 도구로 노출 가능",
-    "gemini": "FastAPI가 FastMCP 기반 MCP 서버를 공식 지원해 AI 도구 연동 간소화",
-    "deepseek": "FastAPI가 mcp 옵션으로 MCP 서버 기본 지원, Python 개발자 즉시 적용"
-   }
-  },
-  {
-   "rank": 5,
-   "title": "PaperCut Ships Urgent Patches After Attackers Chain Up to 4 Flaws for Remote Code Execution",
-   "url": "https://thehackernews.com/2026/12/papercut-ships-urgent-patches-after.html",
-   "source": "The Hacker News",
-   "date": "2026-12-29",
-   "region": "해외",
-   "votes": 3,
-   "avg_score": 4.33,
-   "scores": {
-    "claude": 5,
     "gemini": 4,
     "deepseek": 4
    },
    "reasons": {
-    "claude": "PaperCut 취약점 연쇄로 원격 코드 실행 공격, 긴급 패치 필요",
-    "gemini": "PaperCut 취약점 4개 연쇄 원격 코드 실행 악용, 서버 관리자 긴급 패치 필요",
-    "deepseek": "PaperCut, 4개 취약점 연쇄 RCE…노출 서버 긴급 패치 필요"
+    "claude": "Mistral Vibe 샌드박스 침해, 저장한 시크릿 폐기·교체 권고",
+    "gemini": "11월 3~4일 Vibe 샌드박스 침해로 깃허브 코드·시크릿 유출 우려, 자격 증명 교체 필요",
+    "deepseek": "Mistral Vibe 샌드박스 침해, 소스코드 유출 우려로 키 교체 요청"
+   }
+  },
+  {
+   "rank": 5,
+   "title": "LG CNS, 기술지원 시스템도 침해…고객사 개인정보 유출",
+   "url": "https://byline.network/2026/12/28-717/",
+   "source": "바이라인네트워크",
+   "date": "2026-12-28",
+   "also": [
+    "https://www.bloter.net/news/articleView.html?idxno=682584"
+   ],
+   "original_checked": true,
+   "region": "국내",
+   "votes": 3,
+   "avg_score": 4.0,
+   "scores": {
+    "claude": 4,
+    "gemini": 4,
+    "deepseek": 4
+   },
+   "reasons": {
+    "claude": "LG CNS 기술지원 시스템 침해, 고객사 임직원 정보까지 유출",
+    "gemini": "기술지원 시스템 침해로 DevOn 등 6개 서비스군 및 고객사 투썸플레이스 임직원 정보 유출",
+    "deepseek": "LG CNS 기술지원·인사시스템 침해, 사번·주민번호 유출"
    }
   },
   {
    "rank": 6,
-   "title": "자금 부족으로 Linux man-pages의 유지보수가 중단됐다",
-   "url": "https://lwn.net/ml/all/ay2sbs7hA4yy04_x@devuan/",
-   "source": "GeekNews",
+   "title": "MongoDB 제품 보안 업데이트 권고",
+   "url": "https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&menuNo=205020&pageIndex=1&nttId=73346",
+   "source": "보호나라",
    "date": "2026-12-29",
-   "discussion": "https://news.hada.io/topic?id=39909",
+   "original_checked": true,
    "region": "해외",
    "votes": 3,
    "avg_score": 3.67,
@@ -127,17 +137,18 @@
     "deepseek": 4
    },
    "reasons": {
-    "claude": "자금난에 Linux man-pages·shadow 유지보수 무기한 중단",
-    "gemini": "후원 축소로 Linux man-pages 유지보수 무기한 중단, 오픈소스 생태계 위기",
-    "deepseek": "후원 축소로 Linux man-pages 유지보수 무기한 중단"
+    "claude": "MongoDB Ops Manager 취약점, 9.0.3·8.0.29 이상 업데이트",
+    "gemini": "Ops Manager CVE-2026-155101 취약점 수정, 9.0.3·8.0.29 이상 패치 권고",
+    "deepseek": "MongoDB Ops Manager 취약점 CVE-2026-155101, 9.0.3·8.0.29 업데이트"
    }
   },
   {
    "rank": 7,
-   "title": "페이퍼 제로 #6: 서류를 읽고 옮겨 적는 OCR",
-   "url": "https://toss.tech/article/paper-zero-6",
-   "source": "토스",
-   "date": "2026-12-28",
+   "title": "글로벌 US 쿠폰 첫 오픈 준비기, 부하 테스트로 정합성 문제를 찾기까지",
+   "url": "https://oliveyoung.tech/2026-12-29/global-coupon-load-test-consistency-1/",
+   "source": "올리브영",
+   "date": "2026-12-29",
+   "original_checked": true,
    "region": "국내",
    "votes": 3,
    "avg_score": 3.0,
@@ -147,94 +158,59 @@
     "deepseek": 3
    },
    "reasons": {
-    "claude": "토스의 OCR 모델·운영 구조 자체 구축 사례, 실무 참고 가치",
-    "gemini": "토스의 서류 자동 입력 OCR 모델 구축부터 운영 구조까지 실무 아키텍처 공유",
-    "deepseek": "토스, OCR 모델부터 운영 구조까지 직접 구축한 과정 공개"
+    "claude": "올리브영 쿠폰 부하 테스트로 정합성 문제를 찾은 실무 사례",
+    "gemini": "Redis·Aurora 비동기 쿠폰 구조에서 부하 테스트로 데이터 정합성 문제를 찾은 실무 사례",
+    "deepseek": "올리브영 글로벌 쿠폰 비동기 정합성 부하테스트 사례 공유"
    }
   },
   {
    "rank": 8,
-   "title": "Citrix Says Hacker Stole Customer Data in Endpoint Management Cloud Breach, Urges Credential Rotation",
-   "url": "https://thehackernews.com/2026/12/citrix-says-hacker-stole-customer-data.html",
-   "source": "The Hacker News",
+   "title": "그래파이, AI 에이전트용 DB 엔진 ‘아카식DB 라이트’ 무료 공개",
+   "url": "https://zdnet.co.kr/view/?no=20261229105847",
+   "source": "ZDNet Korea",
    "date": "2026-12-29",
-   "region": "해외",
-   "votes": 2,
+   "original_checked": true,
+   "region": "국내",
+   "votes": 1,
    "avg_score": 4.0,
    "scores": {
-    "claude": 4,
-    "gemini": 4,
-    "deepseek": null
+    "claude": null,
+    "gemini": null,
+    "deepseek": 4
    },
    "reasons": {
-    "claude": "Citrix 클라우드 고객 데이터 탈취, 자격 증명 교체 권고",
-    "gemini": "Citrix 클라우드 해킹으로 고객 데이터 탈취, 기업 운영자 자격증명 교체 촉구"
+    "deepseek": "그래파이 AI 에이전트용 DB 라이트 무료 공개, 도커·PostgreSQL 호환"
    }
   },
   {
    "rank": 9,
-   "title": "FLiTo - 사진 한 장에서 한 번의 생성 단계로 3D 물체를 만드는 Apple의 모델",
-   "url": "https://huggingface.co/apple/FLiTo",
-   "source": "GeekNews",
+   "title": "국정원, 2027년 5대 사이버위협 전망…‘자율해킹 AI’ 확산·대규모 연쇄 피해 경고",
+   "url": "https://www.dailysecu.com/news/articleView.html?idxno=210580",
+   "source": "데일리시큐",
    "date": "2026-12-29",
-   "discussion": "https://news.hada.io/topic?id=39903",
-   "region": "해외",
-   "votes": 2,
-   "avg_score": 3.5,
+   "also": [
+    "https://www.datanet.co.kr/news/articleView.html?idxno=301730"
+   ],
+   "original_checked": true,
+   "region": "국내",
+   "votes": 1,
+   "avg_score": 3.0,
    "scores": {
     "claude": null,
-    "gemini": 4,
-    "deepseek": 3
+    "gemini": 3,
+    "deepseek": null
    },
    "reasons": {
-    "gemini": "Apple이 Mac 로컬에서 단일 단계로 3D 물체를 생성하는 모델 FLiTo 공개",
-    "deepseek": "Apple FLiTo, 이미지→3D를 1단계로 압축해 Mac서 수초 생성"
+    "gemini": "국정원 2027년 5대 위협 발표, 자율해킹 AI와 과도한 AI 권한·연동 취약점 연쇄 피해 경고"
    }
   },
   {
    "rank": 10,
-   "title": "오뚜기도 콜센터 업체 해킹 피해…고객 개인정보 1621건 유출",
-   "url": "https://zdnet.co.kr/view/?no=20261229112605",
-   "source": "ZDNet Korea",
-   "date": "2026-12-29",
-   "region": "국내",
-   "votes": 2,
-   "avg_score": 3.0,
-   "scores": {
-    "claude": 3,
-    "gemini": null,
-    "deepseek": 3
-   },
-   "reasons": {
-    "claude": "외부 콜센터 솔루션 해킹으로 유출, 위탁 업체 보안 점검 계기",
-    "deepseek": "오뚜기, 콜센터 솔루션 업체 해킹으로 고객정보 1621건 유출"
-   }
-  }
- ],
- "others": [
-  {
-   "title": "Lantern VPN Breach Exposed Android and Linux Signing Keys, Direct APK Downloads Still Use One",
-   "url": "https://thehackernews.com/2026/12/lantern-vpn-breach-exposed-android-and.html",
-   "source": "The Hacker News",
-   "date": "2026-12-29",
-   "region": "해외",
-   "votes": 1,
-   "avg_score": 4.0,
-   "scores": {
-    "claude": null,
-    "gemini": 4,
-    "deepseek": null
-   },
-   "reasons": {
-    "gemini": "Lantern VPN 서명 키 유출 후에도 노출 키로 APK 배포, 공급망 보안 경종"
-   },
-   "left_out": "상위 10개 밖"
-  },
-  {
    "title": "Japan suspends some online services after My Number Portal breach",
    "url": "https://www.bleepingcomputer.com/news/security/japan-suspends-some-online-services-after-my-number-portal-breach/",
    "source": "BleepingComputer",
    "date": "2026-12-29",
+   "original_checked": true,
    "region": "해외",
    "votes": 1,
    "avg_score": 3.0,
@@ -244,27 +220,9 @@
     "deepseek": null
    },
    "reasons": {
-    "claude": "일본 마이넘버 포털 침해로 일부 온라인 서비스 중단"
-   },
-   "left_out": "상위 10개 밖"
-  },
-  {
-   "title": "Endings and Beginnings",
-   "url": "https://simonwillison.net/2026/Dec/27/endings-and-beginnings/",
-   "source": "Simon Willison",
-   "date": "2026-12-27",
-   "region": "해외",
-   "votes": 1,
-   "avg_score": 3.0,
-   "scores": {
-    "claude": null,
-    "gemini": null,
-    "deepseek": 3
-   },
-   "reasons": {
-    "deepseek": "Armin Ronacher의 에이전틱 엔지니어링 연말 회고"
-   },
-   "left_out": "상위 10개 밖"
+    "claude": "일본 마이넘버 포털 침해, 약 30만 명 정보 노출 가능성"
+   }
   }
- ]
+ ],
+ "others": []
 }
