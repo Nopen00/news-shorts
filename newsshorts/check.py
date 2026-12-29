@@ -62,7 +62,10 @@ def _check_security_split(short: Short, items) -> None:
                 raise ValueError(f"보안 편 소식마다 '{SECURITY_CHECK_PREFIX} …' 본문 줄이 하나 있어야 해요: {s.title}")
         return
     notices = [k for k, s in enumerate(short.slides) if s.kind == "notice"]
+    # 보안이 딱 3개이고 일반 소식이 1~2개면 합쳐도 4~5개라 영상 하나로 간다
     if short.security_split:
+        if short.security_split == 3 and len(items) <= 2:
+            raise ValueError("보안 3개에 일반 소식이 1~2개면 나누지 말고 본편 하나(4~5개)로 합쳐요")
         if sec:
             raise ValueError("보안 편을 따로 만들면 본편에는 보안 소식을 넣지 않아요")
         # 안내는 첫 3초 훅을 건드리지 않고, 인트로 바로 다음·첫 소식 바로 앞 장(kind notice)에 둔다
@@ -74,7 +77,7 @@ def _check_security_split(short: Short, items) -> None:
         return
     if notices:
         raise ValueError("notice 장은 보안 편을 따로 만든 날(security_split) 본편에만 써요")
-    elif len(sec) >= 3 and short.date >= SPLIT_RULE_FROM:
+    elif len(sec) >= 3 and not (len(sec) == 3 and 1 <= len(items) - 3 <= 2) and short.date >= SPLIT_RULE_FROM:
         raise ValueError(f"보안 소식이 {len(sec)}개예요. 3개 이상이면 보안 편(YYYY-MM-DD-security.json)으로 따로 빼요")
 
 

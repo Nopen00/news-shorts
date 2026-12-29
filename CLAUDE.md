@@ -9,7 +9,7 @@
 개발 중   (목표를 채우면 "유지보수"로 바꾼다)
 
 # 구조
-흐름: `shorts/YYYY-MM-DD.json`(보안 소식이 3개 이상이면 `YYYY-MM-DD-security.json`도 함께) → `check` → `tts` → `render` → `video` → `upload` → `notify` (순서는 `newsshorts/main.py`)
+흐름: `shorts/YYYY-MM-DD.json`(보안 소식이 3개 이상이면 `YYYY-MM-DD-security.json`도 함께. 단, 보안 3개에 일반 1~2개면 본편 하나) → `check` → `tts` → `render` → `video` → `upload` → `notify` (순서는 `newsshorts/main.py`)
 
 - `newsshorts/schema.py`: 원고 형식. `prompts/shorts_script.md`: 원고 작성 규칙
 - `newsshorts/check.py`: 예상 길이·항목 수 점검. `newsshorts/timing.py`: 단어별 자막 시간 어림
