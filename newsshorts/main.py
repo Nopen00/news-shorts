@@ -66,15 +66,21 @@ def run(argv: list[str] | None = None) -> int:
     (out / "youtube.txt").write_text(f"{title(short, a.script)}\n\n{description(short)}\n", encoding="utf-8")
     print(f"영상 완성: {video} ({secs:.1f}초)")
 
+    (out / "result.json").write_text(json.dumps({"key": key, "title": title(short), "seconds": round(secs, 1),
+                                                 "video_id": None}, ensure_ascii=False), encoding="utf-8")
+    label = "보안 편" if short.edition == "security" else "본편"
     if a.upload and not all(os.environ.get(k, "").strip() for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")):
         msg = f"{key} 쇼츠 영상은 만들었지만, 유튜브 토큰이 없어서 업로드는 건너뛰었어요."
         print(msg)
         notify(msg)
     elif a.upload:
-        vid = upload(short, video, a.script)
-        msg = f"{key} 쇼츠를 비공개로 올렸어요. 확인 후 공개로 바꿔 주세요: https://studio.youtube.com/video/{vid}/edit"
-        print(msg)
-        notify(msg)
+        vid = upload(short, video)
+        (out / "result.json").write_text(json.dumps({"key": key, "title": title(short), "seconds": round(secs, 1),
+                                                     "video_id": vid}, ensure_ascii=False), encoding="utf-8")
+        print(f"{key} 쇼츠를 비공개로 올렸어요. 확인 후 공개로 바꿔 주세요: https://studio.youtube.com/video/{vid}/edit")
+        # 알림 ①: 영상마다 끝나는 대로 바로
+        notify(f"영상이 다 만들어졌어요. 한번 확인해 보세요.\n"
+               f"[{label}] {title(short)}\n{secs:.0f}초 · 비공개\nhttps://studio.youtube.com/video/{vid}/edit")
     return 0
 
 

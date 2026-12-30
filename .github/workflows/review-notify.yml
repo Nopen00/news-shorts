@@ -1,0 +1,39 @@
+name: 시청자 리뷰 알리기
+
+# 알림 ③: 5인 시청자 리뷰(reviews/날짜.md)가 main에 올라오면 디스코드로 보낸다.
+# 리뷰 커밋에 [skip ci]를 붙이면 이 알림도 안 돈다.
+on:
+  push:
+    branches: [main]
+    paths: ["reviews/*.md"]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: 디스코드로 보내기
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then echo "웹훅이 없어서 건너뜀"; exit 0; fi
+          for f in $(git show --name-only --diff-filter=AM --format= HEAD -- 'reviews/*.md'); do
+            python3 - "$f" <<'PY'
+          import json, os, sys, time, urllib.request
+          text = open(sys.argv[1], encoding="utf-8").read().strip()
+          parts, cur = [], ""
+          for line in text.splitlines():          # 디스코드 한 번에 2000자까지라 줄 단위로 나눈다
+              if len(cur) + len(line) + 1 > 1900:
+                  parts.append(cur); cur = ""
+              cur += line + "\n"
+          parts.append(cur)
+          for p in parts:
+              req = urllib.request.Request(os.environ["DISCORD_WEBHOOK_URL"], data=json.dumps({"content": p}).encode(),
+                                           headers={"Content-Type": "application/json", "User-Agent": "news-shorts"})
+              urllib.request.urlopen(req, timeout=15)
+              time.sleep(1)
+          print(f"보냄: {sys.argv[1]} ({len(parts)}개)")
+          PY
+          done

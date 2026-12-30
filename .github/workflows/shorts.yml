@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write   # 리뷰용 장면 모음을 reviews/frames 에 커밋
-    timeout-minutes: 20
+    timeout-minutes: 45   # 도구 설치(apt)가 가끔 20분 가까이 걸린다(12월 30일)
     steps:
       - uses: actions/checkout@v4
         with:
@@ -101,6 +101,12 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -q -m "리뷰용 장면 모음$names [skip ci]" || { echo "바뀐 게 없어요"; exit 0; }
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
+
+      - name: 사용량 정리 알리기
+        # 알림 ②: 영상 완성 알림(①, 영상 만들기 단계에서 영상마다) 뒤에 한 번. 웹훅이 없으면 로그에만 남는다.
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python scripts/usage_report.py ${{ steps.pick.outputs.files }}
 
       - name: 결과 영상 내려받을 수 있게 남기기
         if: always()

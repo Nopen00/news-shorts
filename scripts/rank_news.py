@@ -22,6 +22,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import traceback
 import urllib.parse
 import urllib.request
@@ -283,21 +284,80 @@ def run(cmd: list[str], stdin: str | None = None, timeout: int = 150) -> str:
     return r.stdout
 
 
+# 사용량 기록: 단계(rank 순위 평가, script 원고 작성)별, AI별로 쌓아 rankings/날짜.usage.json 으로 올린다.
+STAGE = {"now": "rank"}
+USAGE: dict[str, dict[str, dict]] = {}
+USAGE_LOCK = threading.Lock()                           # 세 AI를 동시에 부르므로
+
+
+def add_usage(name: str, **v) -> None:
+    with USAGE_LOCK:
+        u = USAGE.setdefault(STAGE["now"], {}).setdefault(name, {"calls": 0})
+        u["calls"] += 1
+        for k, n in v.items():
+            if isinstance(n, (int, float)) and not isinstance(n, bool):
+                u[k] = round(u.get(k, 0) + n, 6)
+
+
 def ask_claude(prompt: str, model: str = "sonnet", timeout: int = 150) -> str:
-    return run([tool("claude.cmd", r"%APPDATA%\npm\claude.cmd"), "-p", "--model", model, "--safe-mode", "--tools", "",
-                "--no-session-persistence"], stdin=prompt, timeout=timeout)
+    out = run([tool("claude.cmd", r"%APPDATA%\npm\claude.cmd"), "-p", "--model", model, "--safe-mode", "--tools", "",
+               "--no-session-persistence", "--output-format", "json"], stdin=prompt, timeout=timeout)
+    try:                                                # json 출력: 답(result)과 토큰 수(usage), 비용(total_cost_usd)
+        d = json.loads(out)
+        u = d.get("usage") or {}
+        add_usage("claude", input_tokens=u.get("input_tokens", 0), output_tokens=u.get("output_tokens", 0),
+                  cache_read_tokens=u.get("cache_read_input_tokens", 0),
+                  cache_write_tokens=u.get("cache_creation_input_tokens", 0), cost_usd=d.get("total_cost_usd", 0))
+        return d.get("result", "")
+    except (ValueError, AttributeError):                # 예전 CLI처럼 글로만 오면 그대로 쓰고 글자 수만 센다
+        add_usage("claude", prompt_chars=len(prompt), answer_chars=len(out))
+        return out
 
 
 def ask_gemini(prompt: str) -> str:
-    return run([tool("agy", r"%LOCALAPPDATA%\agy\bin\agy.exe"), "-p", prompt, "--mode", "plan"])
+    out = run([tool("agy", r"%LOCALAPPDATA%\agy\bin\agy.exe"), "-p", prompt, "--mode", "plan"])
+    add_usage("gemini", prompt_chars=len(prompt), answer_chars=len(out))   # agy는 토큰 수를 안 줘서 글자 수만
+    return out
+
+
+def _token_sum(obj, out: dict) -> None:
+    """딥시크 사용량 파일에서 이름에 token/cost가 든 숫자를 모은다(형식이 바뀌어도 버티게)."""
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and re.search(r"token|cost", k, re.I):
+                out[k] = out.get(k, 0) + v
+            else:
+                _token_sum(v, out)
+    elif isinstance(obj, list):
+        for v in obj:
+            _token_sum(v, out)
 
 
 def ask_deepseek(prompt: str) -> str:
     usage = Path.home() / ".claude" / "deepseek-usage"
     usage.mkdir(parents=True, exist_ok=True)
+    f = usage / f"{datetime.now():%Y%m%d-%H%M%S-%f}-rank.json"
     # context_engine = 도구 0개, --ignore-rules = 메모리·규칙 안 보냄. 빼지 말 것(-z는 승인 질문을 건너뛴다)
-    return run([tool("hermes", r"%LOCALAPPDATA%\hermes\bin\hermes.exe"), "--ignore-rules", "-t", "context_engine",
-                "--usage-file", str(usage / f"{datetime.now():%Y%m%d-%H%M%S}-rank.json"), "-z", prompt])
+    out = run([tool("hermes", r"%LOCALAPPDATA%\hermes\bin\hermes.exe"), "--ignore-rules", "-t", "context_engine",
+               "--usage-file", str(f), "-z", prompt])
+    nums: dict = {}
+    try:
+        _token_sum(json.loads(f.read_text(encoding="utf-8")), nums)
+    except (OSError, ValueError):
+        pass
+    add_usage("deepseek", prompt_chars=len(prompt), answer_chars=len(out), **nums)
+    return out
+
+
+def save_usage(today: date, rnd: int) -> dict:
+    """이번 차수 사용량을 PC에 남기고, 오늘 앞 차수 것과 합친 하루치를 돌려준다."""
+    (OUT / f"{today}-usage-round{rnd}.json").write_text(json.dumps(USAGE, ensure_ascii=False, indent=1), encoding="utf-8")
+    day = {"date": str(today), "rounds": {}}
+    for r in (1, 0, 2):
+        f = OUT / f"{today}-usage-round{r}.json"
+        if f.exists():
+            day["rounds"][str(r)] = json.loads(f.read_text(encoding="utf-8"))
+    return day
 
 
 ASK = {"claude": ask_claude, "gemini": ask_gemini, "deepseek": ask_deepseek}
@@ -609,10 +669,14 @@ def main() -> int:
         name = "시험" if rnd == 0 else f"{rnd}차"
         log(f"{path} 올림: {push({path: text}, f'뉴스 순위 {today} {name} [skip ci]')}")
     if rnd == 1:
+        save_usage(today, rnd)
         return 0
+    STAGE["now"] = "script"
     files = {f"shorts/{n}": json.dumps(d, ensure_ascii=False, indent=2) + "\n" for n, d in write_script(today, top + [x for x in rest if x["left_out"] != "같은 회사 1개 제한"], texts).items()}
     for p, t in files.items():
         (OUT / f"script-{Path(p).name}").write_text(t, encoding="utf-8")
+    # 사용량을 원고와 같은 커밋에 넣어서, 영상 빌드가 끝난 뒤 디스코드 사용량 알림에 쓴다
+    files[f"rankings/{today}.usage.json"] = json.dumps(save_usage(today, rnd), ensure_ascii=False, indent=1) + "\n"
     if not a.publish_script or a.no_push or rnd != 2:
         log("원고는 PC에만 저장함(out/rankings/script-*.json)")
     elif any(remote_file(f"shorts/{today}{x}.json")[0] for x in ("", "-security")):
