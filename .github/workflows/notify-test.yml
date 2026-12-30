@@ -8,6 +8,10 @@ on:
       date:
         description: "날짜 (예: 2026-12-30)"
         required: true
+      notion_only:
+        description: "노션만 시험(디스코드는 안 보냄)"
+        type: boolean
+        default: false
 
 jobs:
   test:
@@ -26,7 +30,7 @@ jobs:
           done
       - name: ① ② ③ 다시 보내기
         env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_WEBHOOK_URL: ${{ !inputs.notion_only && secrets.DISCORD_WEBHOOK_URL || '' }}
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
           D: ${{ inputs.date }}
