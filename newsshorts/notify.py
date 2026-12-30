@@ -29,4 +29,5 @@ def notify(text: str) -> bool:
             print(f"디스코드 알림 실패: {e}")   # 주소는 찍지 않는다
             ok = False
         time.sleep(0.7)
+    print(f"디스코드 알림 {'보냄' if ok else '일부 실패'}: {text.splitlines()[0][:40] if text else ''}")
     return ok

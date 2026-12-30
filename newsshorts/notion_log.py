@@ -30,8 +30,37 @@ def _call(method: str, path: str, body: dict | None = None) -> dict:
         return json.loads(r.read())
 
 
+_DB: dict[str, str] = {}
+
+
+def _db() -> str:
+    """시크릿의 ID가 데이터베이스가 아니라 그 데이터베이스가 든 페이지여도 찾아 쓴다."""
+    if "id" in _DB:
+        return _DB["id"]
+    _, raw = _env()
+    try:
+        _call("GET", f"/databases/{raw}")
+        _DB["id"] = raw
+        return raw
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+    try:
+        kids = _call("GET", f"/blocks/{raw}/children?page_size=100")["results"]
+    except urllib.error.HTTPError as e:
+        print(f"노션: 데이터베이스도 페이지도 못 찾았어요({e.code}). 노션에서 그 데이터베이스(또는 페이지) 오른쪽 위 ··· → 연결에 "
+              "이 통합을 추가했는지, NOTION_DATABASE_ID가 맞는지 확인해 주세요")
+        raise
+    dbs = [b["id"] for b in kids if b.get("type") == "child_database"]
+    if not dbs:
+        raise KeyError("그 페이지 안에 데이터베이스가 없어요")
+    print("노션: 받은 ID가 페이지라서, 그 안의 첫 데이터베이스에 기록해요")
+    _DB["id"] = dbs[0].replace("-", "")
+    return _DB["id"]
+
+
 def _schema() -> tuple[str, dict]:
-    _, db = _env()
+    db = _db()
     props = _call("GET", f"/databases/{db}")["properties"]
     title = next(n for n, p in props.items() if p["type"] == "title")
     return title, {n: p["type"] for n, p in props.items()}
@@ -63,7 +92,7 @@ def _set(props: dict, types: dict, name: str, value) -> None:
 
 
 def _find(title_prop: str, title: str) -> str | None:
-    _, db = _env()
+    db = _db()
     res = _call("POST", f"/databases/{db}/query",
                 {"filter": {"property": title_prop, "title": {"equals": title}}, "page_size": 1})["results"]
     return res[0]["id"] if res else None
@@ -90,8 +119,9 @@ def log(title: str, heading: str, text: str, *, date: str | None = None, edition
             _call("PATCH", f"/blocks/{page}/children", {"children": blocks})
         else:
             props[tp] = {"title": [{"type": "text", "text": {"content": title}}]}
-            _, db = _env()
+            db = _db()
             _call("POST", "/pages", {"parent": {"database_id": db}, "properties": props, "children": blocks})
+        print(f"노션 기록: {title} · {heading}")
         return True
     except (urllib.error.URLError, OSError, KeyError, StopIteration, ValueError) as e:
         print(f"노션 기록 실패: {type(e).__name__}: {getattr(e, 'code', '')}")   # 토큰은 찍지 않는다
