@@ -1,4 +1,4 @@
-"""리뷰용 장면 모음 사진. 처음 3초는 1초마다, 그 뒤는 3초마다 장면을 뽑아 한 장에 모은다(약 22장).
+"""리뷰용 장면 모음 사진. 0.5초에서 시작해 처음 3초는 1초마다, 그 뒤는 3초마다 장면을 뽑아 한 장에 모은다(약 22장).
 
     python scripts/review_frames.py 영상.mp4 모음.png [음성시간.json]
 
@@ -24,7 +24,8 @@ def duration(video: Path) -> float:
 
 
 def times(total: float) -> list[float]:
-    ts = [0.0, 1.0, 2.0] + [float(t) for t in range(3, int(total) + 1, 3)]
+    # 0초는 로딩·네트워크에 따라 시청자에게 안 보일 수 있어서 0.5초부터 찍는다
+    ts = [0.5, 1.0, 2.0] + [float(t) for t in range(3, int(total) + 1, 3)]
     return [min(t, total - 0.1) for t in ts if t < total]
 
 

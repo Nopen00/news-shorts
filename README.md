@@ -22,7 +22,7 @@ GitHub Actions ─▶ 원고 점검 ─▶ 카드 그림(HTML+Playwright) ─▶
 | `newsshorts/video.py` | 그림+음성 → 1080x1920 MP4 |
 | `newsshorts/upload.py` | 유튜브 비공개 업로드 |
 | `scripts/get_youtube_token.py` | 업로드 권한 토큰을 내 PC에서 한 번 발급 |
-| `reviews/frames/` | 빌드마다 Actions가 남기는 리뷰용 장면 모음(`날짜.png`, 처음 3초는 1초마다, 그 뒤 3초마다)과 음성 시간 기록(`날짜.tts.json`). 저녁 리뷰가 이걸 보고 `reviews/날짜.md`를 쓰고, 다음 원고가 그 리뷰를 참고해요 |
+| `reviews/frames/` | 빌드마다 Actions가 남기는 리뷰용 장면 모음(`날짜.png`, 0.5초·1초·2초, 그 뒤 3초마다)과 음성 시간 기록(`날짜.tts.json`). 저녁 리뷰가 이걸 보고 `reviews/날짜.md`를 쓰고, 다음 원고가 그 리뷰를 참고해요 |
 | `scripts/review_frames.py` | 영상에서 장면 모음 사진 만들기 |
 | `scripts/save_videos.py` | Actions가 만든 영상을 내 PC의 `videos/날짜/` 에 내려받기(git에는 안 들어감) |
 

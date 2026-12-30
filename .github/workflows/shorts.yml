@@ -85,7 +85,7 @@ jobs:
           for f in $files; do python -m newsshorts.main "$f" $args; done
 
       - name: 리뷰용 장면 모음 남기기
-        # 처음 3초는 1초마다, 그 뒤 3초마다 뽑은 장면 모음(PNG)과 음성 시간 기록(JSON)을 main에 커밋.
+        # 0.5초·1초·2초, 그 뒤 3초마다 뽑은 장면 모음(PNG)과 음성 시간 기록(JSON)을 main에 커밋.
         # 저녁 리뷰 작업이 이걸 보고 reviews/날짜.md를 쓰고, 다음 원고가 그 리뷰를 참고한다.
         # 이 커밋은 shorts/*.json 이 아니고 [skip ci]도 붙어서 빌드를 다시 돌리지 않는다.
         run: |
