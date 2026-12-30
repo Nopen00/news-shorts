@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-30",
+  "title": "리눅스 원격 커널 결함, IPv6 방화벽 우회, AI 에이전트 명령 실행, 클라우드 인증키",
+  "caption": "리눅스 서버를 운영한다면 오늘 커널 버전부터 확인해야 해요 🚨",
+  "cta": "저장해 두고, 리눅스 서버나 클라우드를 관리하는 친구한테 공유해 주세요.",
+  "note": "패치 상황은 원문 기준이라 배포판마다 달라요. 임시 조치는 서비스에 영향이 있을 수 있으니 원문을 먼저 확인하세요.",
+  "edition": "security",
+  "tags": [
+    "개발자뉴스",
+    "보안뉴스",
+    "리눅스",
+    "커널취약점",
+    "IPv6",
+    "MCP",
+    "클라우드보안",
+    "인증키"
+  ],
+  "slides": [
+    {
+      "kind": "hook",
+      "title": "48분 만에 커널 패닉, 보안 소식 4개",
+      "highlight": "48분",
+      "body": [
+        "TCP",
+        "IPv6",
+        "UI-TARS",
+        "인증키"
+      ],
+      "say": "시험 서버가 48분 만에 멈췄어요. 12월 30일 보안 소식, 4개 짚어볼게요.",
+      "pose": "point"
+    },
+    {
+      "kind": "item",
+      "tag": "보안",
+      "chapter": "TCP",
+      "title": "리눅스 기본 설정도 원격 메모리 손상",
+      "highlight": "원격",
+      "body": [
+        "IPv4·IPv6 동시 지원 서버가 대상",
+        "지금 확인: 커널 버전과 임시 차단 규칙"
+      ],
+      "say": "컨퓨즈드 TCP는 로그인 없이 원격에서 리눅스 커널, 즉 운영체제 핵심을 망가뜨려요. 7점 4에서 고쳐졌어요. 6점 12 같은 일부 계열은 29일 기준 패치가 없어, 원문의 차단 규칙을 확인하세요.",
+      "source_name": "oss-security",
+      "source_url": "https://www.openwall.com/lists/oss-security/2026/12/29/9",
+      "region": "해외",
+      "pose": "surprise"
+    },
+    {
+      "kind": "item",
+      "tag": "보안",
+      "chapter": "IPv6",
+      "title": "IPv6 방화벽을 우회하는 리눅스 결함",
+      "highlight": "방화벽",
+      "body": [
+        "차단해 둔 SSH에도 접속될 수 있어요",
+        "지금 확인: 배포판의 커널 업데이트"
+      ],
+      "say": "벙커버스터라는 결함도 나왔어요. IPv6로 접근하면, 방화벽이 막아 둔 SSH 같은 서비스에 닿을 수 있어요. 커널 업데이트를 확인하세요. 임시로 IPv6를 끄면, 일부 서비스가 깨질 수 있어요.",
+      "source_name": "BleepingComputer",
+      "source_url": "https://www.bleepingcomputer.com/news/security/new-bunkerbuster-linux-kernel-flaw-lets-attackers-bypass-firewalls/",
+      "region": "해외",
+      "pose": "basic"
+    },
+    {
+      "kind": "item",
+      "tag": "보안",
+      "chapter": "UI-TARS",
+      "title": "바이트댄스 AI 에이전트, 악용 시도 포착",
+      "highlight": "악용 시도",
+      "body": [
+        "같은 1.2.4여도 npm 배포본은 취약",
+        "지금 확인: HTTP 모드 서버의 외부 노출"
+      ],
+      "say": "바이트댄스의 AI 에이전트 UI-TARS는 인증 없이 명령이 실행될 수 있어요. 깃허브는 고쳤지만, npm 배포본은 28일 확인 때 그대로였어요. 외부에 열린 서버는 접근부터 막으세요.",
+      "source_name": "데일리시큐",
+      "source_url": "https://www.dailysecu.com/news/articleView.html?idxno=210607",
+      "region": "해외",
+      "pose": "basic"
+    },
+    {
+      "kind": "item",
+      "tag": "보안",
+      "chapter": "인증키",
+      "title": "클라우드 연쇄 해킹, 인증키 점검 필요",
+      "highlight": "인증키",
+      "body": [
+        "NHN·네이버·카카오클라우드에서 사고",
+        "지금 확인: 노출 가능 키 교체·무효화"
+      ],
+      "say": "국내 클라우드 세 곳에서 잇따라 사고가 났어요. 침입 경로를 막아도, 빼낸 인증키, 즉 접속용 출입증이 살아 있으면 다시 들어와요. 침해된 환경에서 닿던 키는 전부 바꾸세요.",
+      "source_name": "바이라인네트워크",
+      "source_url": "https://byline.network/2026/12/30-663/",
+      "region": "국내",
+      "pose": "basic"
+    },
+    {
+      "kind": "outro",
+      "title": "원문 링크는 설명란에 있어요",
+      "body": [
+        "내일 저녁에도 개발자 뉴스"
+      ],
+      "say": "원문은 설명란에 있어요. 서버 담당자에게 공유해 주세요. 내일 저녁에 또 올게요.",
+      "pose": "basic"
+    }
+  ]
+}
