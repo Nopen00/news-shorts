@@ -47,6 +47,10 @@ jobs:
             # 원고가 올라오면 기본으로 비공개 업로드까지(유튜브 토큰이 없으면 건너뜀). 끄려면 변수 AUTO_UPLOAD=false
             echo "upload=${{ vars.AUTO_UPLOAD != 'false' }}" >> "$GITHUB_OUTPUT"
           fi
+          # 아티팩트 이름에 원고 이름을 넣는다(예: shorts-2026-12-29_2026-12-29-security). PC의 scripts/save_videos.py 가 이걸로 날짜를 안다
+          src=$(grep '^files=' "$GITHUB_OUTPUT" | tail -n 1 | cut -d= -f2-)
+          names=$(for f in $src; do basename "$f" .json; done | tr '\n' '_' | sed 's/_$//')
+          echo "artifact=shorts-${names:-unknown}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-python@v5
         with:
@@ -102,9 +106,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: shorts
+          name: ${{ steps.pick.outputs.artifact || 'shorts' }}
           path: |
             out/*/shorts-*.mp4
             out/**/youtube.txt
             out/**/slides/*.png
-          retention-days: 14
+          retention-days: 14   # 14일 뒤 지워지니 PC에서 scripts/save_videos.py 로 받아 둔다

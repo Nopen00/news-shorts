@@ -24,6 +24,7 @@ GitHub Actions ─▶ 원고 점검 ─▶ 카드 그림(HTML+Playwright) ─▶
 | `scripts/get_youtube_token.py` | 업로드 권한 토큰을 내 PC에서 한 번 발급 |
 | `reviews/frames/` | 빌드마다 Actions가 남기는 리뷰용 장면 모음(`날짜.png`, 처음 3초는 1초마다, 그 뒤 3초마다)과 음성 시간 기록(`날짜.tts.json`). 저녁 리뷰가 이걸 보고 `reviews/날짜.md`를 쓰고, 다음 원고가 그 리뷰를 참고해요 |
 | `scripts/review_frames.py` | 영상에서 장면 모음 사진 만들기 |
+| `scripts/save_videos.py` | Actions가 만든 영상을 내 PC의 `videos/날짜/` 에 내려받기(git에는 안 들어감) |
 
 ## 처음 한 번 준비할 것
 1. **Google Cloud 프로젝트**를 만들고 결제 수단을 등록해요(무료 한도 안이면 청구 없음).
@@ -44,6 +45,18 @@ pip install -r requirements.txt
 python -m playwright install chromium
 python -m newsshorts.main shorts/2026-12-22.json          # out/ 에 영상 생성
 ```
+
+## 만든 영상을 PC에 모아 두기
+Actions 결과물(Artifacts)은 14일 뒤 지워져요. PC에서 저장소 폴더를 열고 이렇게 받아 두세요.
+```bash
+git pull
+python scripts/save_videos.py            # 아직 안 받은 영상만 videos/날짜/ 에 저장
+python scripts/save_videos.py --dry-run  # 받을 목록만 보기
+```
+- GitHub CLI로 로그인돼 있어야 해요(`gh auth login`). 아니면 환경 변수 `GH_TOKEN`.
+- `videos/2026-12-29/shorts-2026-12-29.mp4`, 보안 편이 있는 날은 `shorts-2026-12-29-security.mp4`, 유튜브 제목·설명은 `youtube-날짜.txt`
+- 같은 원고를 여러 번 다시 만들었으면 성공한 빌드 중 가장 최근 것만 남겨요. 한 번 열어 본 빌드는 `videos/.seen.json` 에 적어 두고 다시 받지 않아요.
+- `videos/` 는 `.gitignore` 에 있어서 커밋되지 않아요.
 
 ## 화면 방식 (reel, 기본)
 릴스에서 많이 보는 느낌을 따라 만든 방식이에요. Actions에서 **style** 을 `card` 로 고르면 예전 멈춘 카드로 돌아가요.

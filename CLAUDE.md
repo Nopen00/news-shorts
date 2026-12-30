@@ -17,6 +17,7 @@
 - `assets/mascots/`: 도마뱀 그림 `{green|blue}-{basic|point|surprise}.png`(영상에 쓰는 것, 투명 배경). 같은 이름 `.svg`는 PNG가 없을 때 쓰는 예전 그림, `nanobanana/`는 원본 시안
 - `reviews/`: 빌드가 남기는 장면 모음(`frames/`)과 날짜별 리뷰
 - `docs/`: 유튜브 앱 게시용 홈페이지·개인정보처리방침
+- `scripts/save_videos.py`: 아티팩트(14일 보관) 영상을 PC의 `videos/날짜/`로 받기. `videos/`는 커밋하지 않는다
 - `.github/workflows/shorts.yml`: 영상 제작·업로드. `voice-samples.yml`: 목소리 샘플(손으로 실행)
 
 # 확인 방법
