@@ -5,6 +5,7 @@ Actions 아티팩트는 14일 뒤 지워지므로, 남아 있는 동안 받아 �
   python scripts/save_videos.py --dry-run  # 무엇을 받을지 목록만 보기
 
 저장 위치: 저장소의 videos/ 폴더(.gitignore 에 있어서 git에는 안 들어감)
+  videos/00_영상 받기.bat   ← 다음부터는 이걸 더블클릭(git pull + 이 스크립트). 돌 때마다 scripts/windows/ 원본으로 맞춘다
   videos/2026-12-29/shorts-2026-12-29.mp4
   videos/2026-12-29/shorts-2026-12-29-security.mp4   (보안 편이 있는 날)
   videos/2026-12-29/youtube-2026-12-29.txt           (유튜브 제목·설명)
@@ -107,12 +108,28 @@ def load_mark(folder: Path) -> dict:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
+LAUNCHER = Path(__file__).resolve().parent / "windows" / "00_영상 받기.bat"
+
+
+def copy_launcher(dest: Path) -> None:
+    """더블클릭용 실행 파일을 videos/ 에 둔다(videos/는 git에 안 들어가서, 돌 때마다 최신 원본으로 맞춘다)."""
+    if not LAUNCHER.exists():
+        return
+    dest.mkdir(parents=True, exist_ok=True)
+    target = dest / LAUNCHER.name
+    if not target.exists() or target.read_bytes() != LAUNCHER.read_bytes():
+        shutil.copyfile(LAUNCHER, target)
+        print(f"더블클릭 실행 파일을 놓았어요: {target}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--repo", default=DEFAULT_REPO)
     ap.add_argument("--dest", type=Path, default=Path(__file__).resolve().parents[1] / "videos")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
+    if not a.dry_run:
+        copy_launcher(a.dest)
 
     gh = GitHub(a.repo)
     arts = [x for x in gh.artifacts()
