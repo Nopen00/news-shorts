@@ -94,7 +94,8 @@ jobs:
             d=$(basename "$f" .json)        # 2026-12-29 또는 2026-12-29-security
             python scripts/review_frames.py "out/$d/shorts-$d.mp4" "reviews/frames/$d.png" "out/$d/tts.json"
             cp "out/$d/tts.json" "reviews/frames/$d.tts.json"
-            git add "reviews/frames/$d.png" "reviews/frames/$d.tts.json"
+            cp "out/$d/result.json" "reviews/frames/$d.result.json"     # 제목·길이·영상 ID(알림 시험·리뷰 알림이 씀)
+            git add "reviews/frames/$d.png" "reviews/frames/$d.tts.json" "reviews/frames/$d.result.json"
             names="$names $d"
           done
           git config user.name "github-actions[bot]"
@@ -106,6 +107,8 @@ jobs:
         # 알림 ②: 영상 완성 알림(①, 영상 만들기 단계에서 영상마다) 뒤에 한 번. 웹훅이 없으면 로그에만 남는다.
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
         run: python scripts/usage_report.py ${{ steps.pick.outputs.files }}
 
       - name: 결과 영상 내려받을 수 있게 남기기

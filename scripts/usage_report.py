@@ -13,10 +13,19 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from newsshorts import notion_log  # noqa: E402
 from newsshorts.notify import notify  # noqa: E402
 
 FREE_CHARS = 4_000_000      # WaveNet 월 무료 글자 수
 USD_PER_M = 4               # 무료를 넘으면 100만 자당
+
+
+FRAMES = Path("reviews") / "frames"
+
+
+def read_any(key: str, name: str) -> dict:
+    """빌드 중이면 out/원고이름/, 지난 영상이면 reviews/frames/원고이름.* 에서 읽는다."""
+    return read(Path("out") / key / f"{name}.json") or read(FRAMES / f"{key}.{name}.json") or {}
 
 
 def read(p: Path) -> dict | None:
@@ -54,16 +63,16 @@ def ai_lines(day: dict) -> list[str]:
     return out
 
 
-def main(files: list[str]) -> str:
+def main(files: list[str], prefix: str = "") -> str:
     keys = [Path(f).stem for f in files]
     day = keys[0][:10]
     d = date.fromisoformat(day)
     lines = [f"{d.month}월 {d.day}일 영상 사용량 정리"]
     chars = reqs = uploads = 0
     for k in keys:
-        tts = read(Path("out") / k / "tts.json") or {}
+        tts = read_any(k, "tts")
         u = tts.get("tts_usage", {})
-        res = read(Path("out") / k / "result.json") or {}
+        res = read_any(k, "result")
         label = "보안 편" if k.endswith("-security") else "본편"
         chars += u.get("billed_chars", 0)
         reqs += u.get("requests", 0)
@@ -81,9 +90,17 @@ def main(files: list[str]) -> str:
         lines.append("- 세 AI(PC) 사용량: 오늘 기록 파일이 없어요")
     text = "\n".join(lines)
     print(text)
-    notify(text)
+    notify(prefix + text)
+    for k in keys:                                  # 노션: 영상마다 그 줄에 덧붙인다
+        res = read_any(k, "result")
+        if res.get("title"):
+            notion_log.log(res["title"], prefix + "② 사용량", "\n".join(lines[1:]), stage="사용량")
     return text
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    args = sys.argv[1:]
+    pre = ""
+    if args and args[0] == "--test":
+        pre, args = "[시험] ", args[1:]
+    main(args, pre)

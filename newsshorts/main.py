@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 from .check import check_file
+from . import notion_log
 from .notify import notify
 from .render import render_html, render_motion, render_pil
 from .schema import Short
@@ -66,7 +67,7 @@ def run(argv: list[str] | None = None) -> int:
     (out / "youtube.txt").write_text(f"{title(short, a.script)}\n\n{description(short)}\n", encoding="utf-8")
     print(f"영상 완성: {video} ({secs:.1f}초)")
 
-    (out / "result.json").write_text(json.dumps({"key": key, "title": title(short), "seconds": round(secs, 1),
+    (out / "result.json").write_text(json.dumps({"key": key, "title": title(short, a.script), "seconds": round(secs, 1),
                                                  "video_id": None}, ensure_ascii=False), encoding="utf-8")
     label = "보안 편" if short.edition == "security" else "본편"
     if a.upload and not all(os.environ.get(k, "").strip() for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")):
@@ -74,13 +75,15 @@ def run(argv: list[str] | None = None) -> int:
         print(msg)
         notify(msg)
     elif a.upload:
-        vid = upload(short, video)
-        (out / "result.json").write_text(json.dumps({"key": key, "title": title(short), "seconds": round(secs, 1),
+        vid = upload(short, video, a.script)
+        (out / "result.json").write_text(json.dumps({"key": key, "title": title(short, a.script), "seconds": round(secs, 1),
                                                      "video_id": vid}, ensure_ascii=False), encoding="utf-8")
         print(f"{key} 쇼츠를 비공개로 올렸어요. 확인 후 공개로 바꿔 주세요: https://studio.youtube.com/video/{vid}/edit")
-        # 알림 ①: 영상마다 끝나는 대로 바로
-        notify(f"영상이 다 만들어졌어요. 한번 확인해 보세요.\n"
-               f"[{label}] {title(short)}\n{secs:.0f}초 · 비공개\nhttps://studio.youtube.com/video/{vid}/edit")
+        # 알림 ①: 영상마다 끝나는 대로 바로(디스코드), 노션에는 이 영상 줄을 만든다
+        studio = f"https://studio.youtube.com/video/{vid}/edit"
+        notify(f"영상이 다 만들어졌어요. 한번 확인해 보세요.\n[{label}] {title(short, a.script)}\n{secs:.0f}초 · 비공개\n{studio}")
+        notion_log.log(title(short, a.script), "① 영상 완성", f"{secs:.0f}초 · 비공개 업로드\n{studio}",
+                       date=short.date, edition=label, url=studio, seconds=round(secs, 1), stage="영상 완성")
     return 0
 
 

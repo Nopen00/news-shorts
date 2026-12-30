@@ -18,7 +18,7 @@
 - `reviews/`: 빌드가 남기는 장면 모음(`frames/`)과 날짜별 리뷰
 - `docs/`: 유튜브 앱 게시용 홈페이지·개인정보처리방침
 - `scripts/save_videos.py`: 아티팩트(14일 보관) 영상을 PC의 `videos/날짜/`로 받기. `videos/`는 커밋하지 않는다
-- 디스코드 알림 순서: ① 영상마다 완성 알림(`main.py`) → ② 사용량 정리(`scripts/usage_report.py`: TTS, 유튜브 할당량, PC 세 AI·원고 사용량 `rankings/날짜.usage.json`) → ③ 5인 리뷰(`reviews/날짜.md`가 올라오면 `review-notify.yml`). 웹훅 시크릿 `DISCORD_WEBHOOK_URL`이 없으면 조용히 건너뛴다
+- 디스코드 알림 순서: ① 영상마다 완성 알림(`main.py`) → ② 사용량 정리(`scripts/usage_report.py`: TTS, 유튜브 할당량, PC 세 AI·원고 사용량 `rankings/날짜.usage.json`) → ③ 5인 리뷰(`reviews/날짜.md`가 올라오면 `review-notify.yml`). 노션(`NOTION_TOKEN`, `NOTION_DATABASE_ID`)에는 영상마다 한 줄을 만들고 ②③을 그 줄에 덧붙인다(`newsshorts/notion_log.py`). 시크릿이 없으면 그 단계는 조용히 건너뛴다. `notify-test.yml`(손으로 실행)은 지난 날짜로 ①②③을 [시험]으로 다시 보낸다
 - `.github/workflows/shorts.yml`: 영상 제작·업로드. `voice-samples.yml`: 목소리 샘플(손으로 실행)
 
 # 확인 방법

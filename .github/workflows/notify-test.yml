@@ -1,0 +1,51 @@
+name: 알림 시험
+
+# 손으로 실행. 이미 만든 날짜의 영상으로 ① 영상 완성 → ② 사용량 → ③ 리뷰(있으면) 알림을 [시험] 표시를 붙여 다시 보낸다.
+# 영상은 새로 만들지도 올리지도 않는다. 시크릿이 하나라도 없으면 그 쪽은 건너뛰고 로그에 남긴다.
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "날짜 (예: 2026-12-30)"
+        required: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: 시크릿 있는지(값은 안 찍음)
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
+        run: |
+          for k in DISCORD_WEBHOOK_URL NOTION_TOKEN NOTION_DATABASE_ID; do
+            if [ -n "${!k}" ]; then echo "$k: 있음"; else echo "$k: 없음"; fi
+          done
+      - name: ① ② ③ 다시 보내기
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
+          D: ${{ inputs.date }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          sys.path.insert(0, ".")
+          from newsshorts import notion_log
+          from newsshorts.notify import notify
+          d = os.environ["D"]
+          for f in sorted(Path("reviews/frames").glob(f"{d}*.result.json")):
+              r = json.loads(f.read_text(encoding="utf-8"))
+              label = "보안 편" if r["key"].endswith("-security") else "본편"
+              link = f"https://studio.youtube.com/video/{r['video_id']}/edit" if r.get("video_id") else "(업로드 안 됨)"
+              notify(f"[시험] 영상이 다 만들어졌어요. 한번 확인해 보세요.\n[{label}] {r['title']}\n{r['seconds']:.0f}초 · 비공개\n{link}")
+              notion_log.log(r["title"], "[시험] ① 영상 완성", f"{r['seconds']:.0f}초 · 비공개\n{link}", date=d[:10],
+                             edition=label, url=link if r.get("video_id") else None, seconds=r["seconds"], stage="영상 완성")
+          PY
+          files=$(ls reviews/frames/$D*.result.json 2>/dev/null | sed 's#reviews/frames/\(.*\)\.result\.json#shorts/\1.json#')
+          if [ -n "$files" ]; then python3 scripts/usage_report.py --test $files; else echo "그 날짜 영상 기록이 없어요"; fi
+          if [ -f "reviews/$D.md" ]; then python3 scripts/review_notify.py --test "reviews/$D.md"; else echo "그 날짜 리뷰가 아직 없어요"; fi
