@@ -1,4 +1,4 @@
-# Registers the daily news ranking task (17:00 and 21:44) for the current Windows user. Run again to update it.
+# Registers the daily news ranking task (17:00 and 21:30) for the current Windows user. Run again to update it.
 # Remove: Unregister-ScheduledTask -TaskName NewsShortsRanking
 $ErrorActionPreference = 'Stop'
 $me = "$env:USERDOMAIN\$env:USERNAME"
@@ -10,15 +10,15 @@ $logon.Delay = 'PT1M'
 $settings = @{
     StartWhenAvailable         = $true      # missed while off or asleep: run once the PC is back
     MultipleInstances          = 'Queue'
-    ExecutionTimeLimit         = New-TimeSpan -Minutes 25
+    ExecutionTimeLimit         = New-TimeSpan -Minutes 70
     AllowStartIfOnBatteries    = $true
     DontStopIfGoingOnBatteries = $true
 }
 $task = @{
     TaskName  = 'NewsShortsRanking'
     Action    = New-ScheduledTaskAction -Execute $py -Argument "`"$script`" --publish-script" -WorkingDirectory (Split-Path $PSScriptRoot)
-    # rank_news.py itself skips outside 17:00-21:55 and when today's round is already done
-    Trigger   = @((New-ScheduledTaskTrigger -Daily -At 17:00), (New-ScheduledTaskTrigger -Daily -At 21:44), $logon)
+    # rank_news.py itself skips outside 17:00-21:49 and when today's round is already done
+    Trigger   = @((New-ScheduledTaskTrigger -Daily -At 17:00), (New-ScheduledTaskTrigger -Daily -At 21:30), $logon)
     Settings  = New-ScheduledTaskSettingsSet @settings
     Principal = New-ScheduledTaskPrincipal -UserId $me -LogonType Interactive -RunLevel Limited
 }

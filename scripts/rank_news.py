@@ -1,9 +1,9 @@
 """뉴스 후보를 모아 Claude·제미니·딥시크가 따로 평가하게 하고, 합친 순위를 rankings/YYYY-MM-DD.json 으로 main에 올린다.
 
-1차(17:00): 제목·요약만 보고 평가. 2차(21:44): 제목으로 추린 뒤 원문을 읽고 다시 평가하고, 그 원문으로 쇼츠 원고까지 쓴다.
+1차(17:00): 제목·요약만 보고 평가. 2차(21:30): 제목으로 추린 뒤 원문을 읽고 다시 평가하고, 그 원문으로 쇼츠 원고까지 쓴다.
 
 내 PC에서만 돈다(claude, agy, hermes, gh 로그인이 필요). 표준 라이브러리만 쓴다.
-  python scripts/rank_news.py            # 지금 시각에 맞는 차수로(17:00~ 1차, 21:44~21:55 2차, 그 밖에는 건너뜀)
+  python scripts/rank_news.py            # 지금 시각에 맞는 차수로(17:00~ 1차, 21:30~21:49 2차, 그 밖에는 건너뜀)
   python scripts/rank_news.py --test     # 시각과 상관없이 2차 방식으로 시험(0차). 1차가 돌면 덮어쓴다
   python scripts/rank_news.py --publish-script  # 2차 원고를 shorts/ 에도 올린다(영상 제작·비공개 업로드가 시작됨!)
   python scripts/rank_news.py --no-push  # GitHub에 올리지 않음
@@ -24,6 +24,7 @@ import sys
 import tempfile
 import threading
 import traceback
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -398,6 +399,8 @@ def evaluate(name: str, prompt: str, ids: set[int]) -> tuple[dict[int, dict] | N
             return votes, "ok"
         except Exception as e:
             err = f"{type(e).__name__}: {str(e)[:300]}"
+            if not is_slow(e):
+                TROUBLE.append(f"{name} 평가 오류")
             log(f"  {name}: 실패({n}번째) {err}")
     return None, "실패"          # 자세한 오류는 공개 파일이 아니라 기록에만
 
@@ -548,6 +551,8 @@ def write_script(today: date, ranking: list[dict], texts: dict[str, str]) -> dic
                 log(f"  원고 {len(files)}개 완성({n}번째 시도)")
                 return files
             log(f"  원고 고칠 점({n}번째): {bad[:600]}")
+            if n > 1:                                   # 한 번 고치는 건 평소에도 있는 일
+                TROUBLE.append(f"원고가 검사에 {n}번 걸림")
             ask = (f"{prompt}\n\n[네가 방금 쓴 원고]\n{json.dumps(files, ensure_ascii=False)}\n\n"
                    f"[검사에서 걸린 점: 모두 고쳐서 전체를 다시 출력해라]\n{bad}")
     raise RuntimeError("원고가 검사를 통과하지 못했어요")
@@ -599,10 +604,88 @@ def push(files: dict[str, str], message: str) -> str:
 
 def round_for(now: datetime) -> int | None:
     hm = (now.hour, now.minute)
-    return 1 if (17, 0) <= hm < (21, 44) else 2 if (21, 44) <= hm <= (21, 55) else None
+    return 1 if (17, 0) <= hm < (21, 30) else 2 if (21, 30) <= hm <= (21, 49) else None
+
+
+# 늦어질 때의 약속(클라우드 "뉴스 쇼츠 원고 올리기" 안내문과 짝이다. 한쪽만 바꾸지 말 것)
+# PC는 2차 동안 pc-status 가지의 status.json 에 1분마다 신호를 남긴다. 클라우드는 21:50, 22:10, 22:30에 보고,
+# 5분 안의 "running" 이면 기다리고, 신호가 끊겼거나 failed 이거나 22:30이면 대신 쓴다.
+GAP = timedelta(minutes=4)      # 클라우드 기준(5분)보다 짧게: 애매하면 PC가 물러난다
+TROUBLE: list[str] = []         # 느려서가 아닌 문제. 공개되는 신호에 실리므로 오류 원문은 넣지 않는다
+SLOW = re.compile(r"time.?out|timed out|\b(429|50[0234])\b|overload|capacity|quota|rate.?limit|network|connect|getaddrinfo|socket", re.I)
+
+
+def is_slow(e: Exception) -> bool:
+    return isinstance(e, (subprocess.TimeoutExpired, TimeoutError, ConnectionError, urllib.error.URLError)) or bool(SLOW.search(str(e)))
+
+
+def pc_owns(beats: list[datetime], now: datetime) -> bool:
+    """지금 PC가 원고를 올려도 되는지. 클라우드가 이미 맡았을 수 있으면 False."""
+    at = lambda h, m: now.replace(hour=h, minute=m, second=0, microsecond=0)
+    if now < at(21, 50):
+        return True
+    if now >= at(22, 28) or not beats or beats[0] >= at(21, 50):
+        return False
+    return all(b - a <= GAP for a, b in zip(beats, beats[1:] + [now]) if b >= at(21, 50))
+
+
+def late_cause(started: datetime, trouble: list[str]) -> str:
+    if (started.hour, started.minute) >= (21, 36):
+        return "PC를 늦게 켬"
+    return "그 외" if trouble else "네트워크·AI 응답 지연"
+
+
+class Signal:
+    """작업 시작·작업 중·끝 신호. main이 아닌 가지에 커밋 하나만 두고 덮어쓴다."""
+
+    def __init__(self) -> None:
+        self.started, self.beats, self.outcome = datetime.now(KST), [], "failed"
+        self.stop = threading.Event()
+        self.send("running")
+        self.thread = threading.Thread(target=self.loop, daemon=True)
+        self.thread.start()
+
+    def loop(self) -> None:
+        while not self.stop.wait(60):
+            self.send("running")
+
+    def send(self, state: str) -> bool:
+        now = datetime.now(KST)
+        late = now.replace(hour=21, minute=50, second=0, microsecond=0) <= now
+        d = {"date": str(self.started.date()), "state": state, "started_at": self.started.isoformat(timespec="seconds"),
+             "updated_at": now.isoformat(timespec="seconds"), "late": late,
+             "cause": late_cause(self.started, TROUBLE) if late or state == "failed" else None, "detail": sorted(set(TROUBLE))}
+        try:
+            put_status(d)
+            self.beats.append(now)
+            return True
+        except Exception as e:
+            log(f"신호 못 보냄: {type(e).__name__}: {str(e)[:150]}")
+            return False
+
+    def finish(self) -> None:
+        self.stop.set()
+        self.thread.join(timeout=130)
+        any(self.send(self.outcome) for _ in range(3))
+        log(f"끝 신호: {self.outcome}")
+
+
+def put_status(d: dict) -> None:
+    git = f"repos/{REPO}/git"
+    tree = gh_json("-X", "POST", f"{git}/trees", body={"tree": [
+        {"path": "status.json", "mode": "100644", "type": "blob", "content": json.dumps(d, ensure_ascii=False, indent=1) + "\n"}]})["sha"]
+    sha = gh_json("-X", "POST", f"{git}/commits", body={"message": f"PC 상태: {d['state']} [skip ci]", "tree": tree, "parents": []})["sha"]
+    try:
+        gh_json("-X", "PATCH", f"{git}/refs/heads/pc-status", body={"sha": sha, "force": True})
+    except RuntimeError:
+        gh_json("-X", "POST", f"{git}/refs", body={"ref": "refs/heads/pc-status", "sha": sha})   # 처음 한 번
+
+
+SIGNAL: Signal | None = None
 
 
 def main() -> int:
+    global SIGNAL
     ap = argparse.ArgumentParser()
     ap.add_argument("--test", action="store_true")
     ap.add_argument("--no-push", action="store_true")
@@ -614,7 +697,7 @@ def main() -> int:
     now = datetime.now(KST)
     rnd = 0 if a.test else round_for(now)
     if rnd is None:
-        log("평가 시간(17:00~21:55)이 아니라 건너뜀")
+        log("평가 시간(17:00~21:49)이 아니라 건너뜀")
         return 0
     today = now.date()
     path = f"rankings/{today}.json"
@@ -623,6 +706,8 @@ def main() -> int:
         log(f"오늘 {prev['round']}차 결과가 이미 있어 건너뜀")
         return 0
     log(f"=== {today} {rnd}차 시작")
+    if rnd == 2 and a.publish_script and not a.no_push:
+        SIGNAL = Signal()
     state = OUT / f"{today}-round1-candidates.json"     # 요약이 든 후보 목록은 PC에만 둔다
     first = json.loads(state.read_text(encoding="utf-8")) if rnd == 2 and state.exists() else []
     if prev:                                            # 1차 상위 기사부터 넣어 후보 수 제한에 밀리지 않게
@@ -679,10 +764,15 @@ def main() -> int:
     files[f"rankings/{today}.usage.json"] = json.dumps(save_usage(today, rnd), ensure_ascii=False, indent=1) + "\n"
     if not a.publish_script or a.no_push or rnd != 2:
         log("원고는 PC에만 저장함(out/rankings/script-*.json)")
+    elif not pc_owns(SIGNAL.beats, datetime.now(KST)):
+        TROUBLE.append("신호가 끊겼거나 22:30까지 못 끝내 클라우드에 맡김")
+        log("클라우드가 맡았을 수 있어 원고를 올리지 않음")     # 둘 다 올리면 영상이 두 번 만들어진다
     elif any(remote_file(f"shorts/{today}{x}.json")[0] for x in ("", "-security")):
         log("오늘 원고가 이미 저장소에 있어 올리지 않음")     # 다시 올리면 영상이 또 만들어진다
+        SIGNAL.outcome = "done"
     else:
         log(f"원고 {len(files)}개 올림(영상 제작 시작): {push(files, f'{today} 쇼츠 원고')}")
+        SIGNAL.outcome = "done"
     return 0
 
 
@@ -701,7 +791,17 @@ def self_check() -> int:
     assert sum(r["region"] == "해외" for r in top) == 7 and sum("토스" in r["title"] for r in top) == 1 and len(top) == 9
     assert {r["left_out"] for r in rest} == {"국내·해외 균형", "같은 회사 1개 제한"}
     t = lambda h, m: round_for(datetime(2026, 12, 29, h, m, tzinfo=KST))
-    assert [t(9, 0), t(16, 59), t(17, 0), t(21, 43), t(21, 44), t(21, 55), t(21, 56)] == [None, None, 1, 1, 2, 2, None]
+    assert [t(9, 0), t(16, 59), t(17, 0), t(21, 29), t(21, 30), t(21, 49), t(21, 50)] == [None, None, 1, 1, 2, 2, None]
+    at = lambda h, m: datetime(2026, 12, 29, h, m, tzinfo=KST)
+    run_ = lambda a, b: [a + timedelta(minutes=i) for i in range(int((b - a).seconds / 60) + 1)]
+    assert pc_owns([], at(21, 49)) and not pc_owns([], at(21, 50))                       # 신호가 없으면 21:50부터 클라우드
+    assert pc_owns(run_(at(21, 30), at(22, 15)), at(22, 16))                             # 계속 신호가 있으면 늦어도 PC
+    assert not pc_owns(run_(at(21, 30), at(22, 28)), at(22, 28))                         # 22:30이 다 되면 클라우드
+    assert not pc_owns(run_(at(21, 30), at(21, 44)) + run_(at(21, 53), at(21, 58)), at(21, 58))   # 21:50에 끊겨 있었음
+    assert pc_owns(run_(at(21, 30), at(21, 35)) + run_(at(21, 42), at(21, 58)), at(21, 58))       # 21:50 전에 되살아남
+    assert not pc_owns(run_(at(21, 50), at(21, 58)), at(21, 58))                         # 첫 신호가 늦음
+    assert [late_cause(at(21, 30), []), late_cause(at(21, 30), ["x"]), late_cause(at(21, 45), ["x"])] == ["네트워크·AI 응답 지연", "그 외", "PC를 늦게 켬"]
+    assert is_slow(RuntimeError("503 No capacity")) and is_slow(subprocess.TimeoutExpired("a", 1)) and not is_slow(ValueError("JSON이 없어요"))
     got = parse_votes('네:\n```json\n[{"id":1,"score":5},{"id":1,"score":4},{"id":99,"score":5},{"id":2,"score":9},{"id":3,"score":1},{"id":4,"score":2}]```', {1, 2, 3, 4})
     assert list(got) == [1, 3, 4]
     assert url_key(clean_url("https://www.a.com/x/?utm_source=q&id=3#z")) == "a.com/x?id=3"
@@ -710,8 +810,13 @@ def self_check() -> int:
 
 
 if __name__ == "__main__":
+    code = 1
     try:
-        sys.exit(main())
+        code = main()
     except Exception as e:
+        if not is_slow(e) and not TROUBLE:
+            TROUBLE.append("작업이 오류로 멈춤")
         log(f"실패: {type(e).__name__}: {e}\n{traceback.format_exc()}")
-        sys.exit(1)
+    if SIGNAL:
+        SIGNAL.finish()
+    sys.exit(code)
