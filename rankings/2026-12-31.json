@@ -1,14 +1,14 @@
 {
  "date": "2026-12-31",
- "round": 1,
- "basis": "제목·요약",
- "generated_at": "2026-12-31T17:22:38+09:00",
+ "round": 2,
+ "basis": "원문",
+ "generated_at": "2026-12-31T21:33:25+09:00",
  "evaluators": {
   "claude": "ok",
   "gemini": "ok",
-  "deepseek": "실패"
+  "deepseek": "ok"
  },
- "candidate_count": 47,
+ "candidate_count": 49,
  "ranking": [
   {
    "rank": 1,
@@ -19,155 +19,183 @@
    "also": [
     "https://www.bleepingcomputer.com/news/security/nsa-confirms-weaknesses-in-ecc-dsa-and-diffie-hellman-cryptography/"
    ],
+   "new_since_round1": false,
+   "original_checked": true,
    "region": "해외",
-   "votes": 2,
+   "votes": 3,
    "avg_score": 5.0,
    "scores": {
     "claude": 5,
     "gemini": 5,
-    "deepseek": null
+    "deepseek": 5
    },
    "reasons": {
-    "claude": "NIST의 P-256·Ed25519 사용중단 보도, 암호 사용처 점검 필요",
-    "gemini": "NIST의 P-256·Ed25519 폐기 권고로 키·인증서 점검이 시급함"
+    "claude": "NIST, P-256·Ed25519 사용 중단 권고. 2027년 이후 신규 사용 불허",
+    "gemini": "NIST가 P-256·Ed25519 등 384비트 미만 곡선 비권장, 2027년 말 신규 금지",
+    "deepseek": "NIST, P-256·Ed25519 2027년 사용 중단…즉시 전환 계획 필요"
    }
   },
   {
    "rank": 2,
-   "title": "A 26-year-old glibc bug that gives you root without a password",
-   "url": "https://wakefield.co/research/glibc-local-privilege-escalation",
-   "source": "Hacker News",
-   "date": "2026-12-30",
+   "title": "New Vim flaw allows Linux, macOS command execution when opening files",
+   "url": "https://www.bleepingcomputer.com/news/security/vim-flaw-lets-a-crafted-text-file-run-commands-when-opened/",
+   "source": "BleepingComputer",
+   "date": "2026-12-31",
+   "new_since_round1": true,
+   "original_checked": true,
    "region": "해외",
-   "votes": 2,
+   "votes": 3,
    "avg_score": 5.0,
    "scores": {
     "claude": 5,
     "gemini": 5,
-    "deepseek": null
+    "deepseek": 5
    },
    "reasons": {
-    "claude": "암호 없이 root 획득되는 glibc 결함, 패치 확인 시급",
-    "gemini": "대다수 리눅스 서버에 쓰이는 glibc의 치명적 루트 권한 상승 버그"
+    "claude": "파일만 열어도 명령 실행, PoC 공개. Vim 9.2.1608 이상으로 업데이트",
+    "gemini": "터미널 Vim 9.2.1608 미만 파일 열기 명령 실행(CVSS 8.5) PoC 공개, 즉시 업데이트",
+    "deepseek": "Vim 9.2.1608 이전 버전서 파일 열면 명령 실행…즉시 업데이트"
    }
   },
   {
    "rank": 3,
-   "title": "Apache Software Foundation discloses breach, resets credentials",
-   "url": "https://www.bleepingcomputer.com/news/security/apache-software-foundation-discloses-breach-resets-credentials/",
-   "source": "BleepingComputer",
+   "title": "A 26-year-old glibc bug that gives you root without a password",
+   "url": "https://wakefield.co/research/glibc-local-privilege-escalation",
+   "source": "Hacker News",
    "date": "2026-12-30",
+   "new_since_round1": false,
+   "original_checked": true,
    "region": "해외",
-   "votes": 2,
-   "avg_score": 4.5,
+   "votes": 3,
+   "avg_score": 5.0,
    "scores": {
-    "claude": 4,
+    "claude": 5,
     "gemini": 5,
-    "deepseek": null
+    "deepseek": 5
    },
    "reasons": {
-    "claude": "아파치 재단 내부 시스템·백업 침해, 자격증명 재설정",
-    "gemini": "아파치 재단 침해 및 자격 증명 초기화로 오픈소스 생태계 영향 큼"
+    "claude": "주요 리눅스 배포판에서 재현된 root 탈취, 대부분 아직 취약해 점검 필요",
+    "gemini": "주요 리눅스 배포판의 glibc·su 버그로 무패스워드 루트 탈취 가능, 즉시 패치 필요",
+    "deepseek": "26년 된 glibc 결함으로 리눅스 대부분 루트 권한 획득…패치 필요"
    }
   },
   {
    "rank": 4,
-   "title": "래블업, 처음부터 학습한 11.9B 확산 언어 모델 미르(MIR-11B) 연구용 프리뷰 2종 공개",
-   "url": "https://discuss.pytorch.kr/t/11-9b-mir-11b-2/13074",
-   "source": "파이토치 한국",
-   "date": "2026-12-31",
-   "region": "국내",
-   "votes": 2,
-   "avg_score": 3.5,
-   "scores": {
-    "claude": 3,
-    "gemini": 4,
-    "deepseek": null
-   },
-   "reasons": {
-    "claude": "래블업, 처음부터 학습한 확산 언어모델 연구용 공개",
-    "gemini": "국내 기업 래블업이 직접 학습한 11.9B 확산 언어 모델 2종을 공개함"
-   }
-  },
-  {
-   "rank": 5,
-   "title": "[단독] 구글 클라우드 국내 총판 에이클런 해킹…파트너사 정보 유출·포털 접속 전면 제한",
-   "url": "https://www.dailysecu.com/news/articleView.html?idxno=210635",
-   "source": "데일리시큐",
-   "date": "2027-01-01",
-   "region": "국내",
-   "votes": 1,
-   "avg_score": 4.0,
-   "scores": {
-    "claude": null,
-    "gemini": 4,
-    "deepseek": null
-   },
-   "reasons": {
-    "gemini": "GCP 국내 총판 해킹으로 파트너사 정보 유출 및 포털 접속 제한 발생"
-   }
-  },
-  {
-   "rank": 6,
-   "title": "FLiTo: Apple이 공개한, 사진 한 장을 맥북에서 약 3초 만에 3D로 만드는 이미지-3D 생성 모델",
-   "url": "https://discuss.pytorch.kr/t/flito-apple-3-3d-3d/13065",
-   "source": "파이토치 한국",
-   "date": "2026-12-31",
-   "region": "해외",
-   "votes": 1,
-   "avg_score": 4.0,
-   "scores": {
-    "claude": null,
-    "gemini": 4,
-    "deepseek": null
-   },
-   "reasons": {
-    "gemini": "애플이 맥북에서 3초 만에 3D를 생성하는 FLiTo 코드·가중치를 공개함"
-   }
-  },
-  {
-   "rank": 7,
-   "title": "cursor/plugins",
-   "url": "https://github.com/cursor/plugins",
-   "source": "GitHub 트렌딩",
-   "date": "2026-12-31",
-   "region": "해외",
-   "votes": 1,
-   "avg_score": 4.0,
-   "scores": {
-    "claude": null,
-    "gemini": 4,
-    "deepseek": null
-   },
-   "reasons": {
-    "gemini": "Cursor 공식 플러그인 명세와 플러그인 공개로 개발 환경 확장 가능"
-   }
-  },
-  {
-   "rank": 8,
-   "title": "Hacker Exploits Critical Citrix NetScaler Flaw to Obtain 94 Unauthorized Sessions in 8 Seconds",
-   "url": "https://thehackernews.com/2026/12/hacker-exploits-critical-citrix.html",
-   "source": "The Hacker News",
-   "date": "2026-12-31",
-   "region": "해외",
-   "votes": 1,
-   "avg_score": 4.0,
-   "scores": {
-    "claude": 4,
-    "gemini": null,
-    "deepseek": null
-   },
-   "reasons": {
-    "claude": "Citrix NetScaler 인증우회 대량 악용, 패치·세션 점검"
-   }
-  },
-  {
-   "rank": 9,
    "title": "연쇄 민간 클라우드 기업 해킹, 고객사 피해 줄이려면",
    "url": "https://byline.network/2026/12/30-663/",
    "source": "바이라인네트워크",
    "date": "2026-12-30",
+   "new_since_round1": false,
+   "original_checked": true,
    "region": "국내",
+   "votes": 3,
+   "avg_score": 4.33,
+   "scores": {
+    "claude": 4,
+    "gemini": 4,
+    "deepseek": 5
+   },
+   "reasons": {
+    "claude": "국내 클라우드 연쇄 해킹, 인증키 조치와 API 호출 기록 점검법 제시",
+    "gemini": "국내 3대 클라우드 연쇄 침해 계기, 고객사 인증키 교체·API 감사·암호키 분리 권고",
+    "deepseek": "국내 클라우드 3사 연속 침해로 고객 인증키 유출…키 교체·점검 필요"
+   }
+  },
+  {
+   "rank": 5,
+   "title": "Claude Desktop의 Sift 비콘에 내 대화 제목이 평문으로 담겼다",
+   "url": "https://github.com/DavidBellamy/claude-sift-beacon-evidence",
+   "source": "GeekNews",
+   "date": "2026-12-31",
+   "discussion": "https://news.hada.io/topic?id=40071",
+   "new_since_round1": true,
+   "original_checked": true,
+   "region": "해외",
+   "votes": 3,
+   "avg_score": 3.67,
+   "scores": {
+    "claude": 3,
+    "gemini": 4,
+    "deepseek": 4
+   },
+   "reasons": {
+    "claude": "Claude Desktop 대화 제목이 Sift로 평문 전송됐다는 캐시 증거 공개",
+    "gemini": "Claude Desktop이 CNAME 우회로 Sift에 대화 제목 평문·UUID 전송 확인",
+    "deepseek": "Claude Desktop 대화 제목·기기 지문이 제3자에게 평문 전송돼 논란"
+   }
+  },
+  {
+   "rank": 6,
+   "title": "트랜잭션 없는 OpenSearch, 동시 갱신을 어떻게 막을까",
+   "url": "https://oliveyoung.tech/2026-12-31/opensearch-concurrent-update-kafka-key/",
+   "source": "올리브영",
+   "date": "2026-12-31",
+   "new_since_round1": true,
+   "original_checked": true,
+   "region": "국내",
+   "votes": 2,
+   "avg_score": 3.5,
+   "scores": {
+    "claude": null,
+    "gemini": 4,
+    "deepseek": 3
+   },
+   "reasons": {
+    "gemini": "OpenSearch 동시 갱신 유실을 락 없이 Kafka 파티션 키 통일로 해결한 실무 사례",
+    "deepseek": "올리브영, Kafka 파티션 키 통일로 OpenSearch 갱신 유실 해결"
+   }
+  },
+  {
+   "rank": 7,
+   "title": "GitHub Rushes to Fix Flaw That Could Compromise CI/CD Workflows, Temporarily Disrupting Actions",
+   "url": "https://thehackernews.com/2026/12/github-rushes-to-fix-flaw-that-could.html",
+   "source": "The Hacker News",
+   "date": "2026-12-31",
+   "new_since_round1": true,
+   "original_checked": true,
+   "region": "해외",
+   "votes": 2,
+   "avg_score": 3.5,
+   "scores": {
+    "claude": 3,
+    "gemini": null,
+    "deepseek": 4
+   },
+   "reasons": {
+    "claude": "GitHub Actions 침해 가능 결함 긴급 수정, 사용자 조치는 불필요",
+    "deepseek": "GitHub Actions 제어계 취약점 긴급 패치…일시적 가용성 저하"
+   }
+  },
+  {
+   "rank": 8,
+   "title": "래블업, 처음부터 학습한 11.9B 확산 언어 모델 미르(MIR-11B) 연구용 프리뷰 2종 공개",
+   "url": "https://discuss.pytorch.kr/t/11-9b-mir-11b-2/13074",
+   "source": "파이토치 한국",
+   "date": "2026-12-31",
+   "new_since_round1": false,
+   "original_checked": true,
+   "region": "국내",
+   "votes": 2,
+   "avg_score": 3.0,
+   "scores": {
+    "claude": null,
+    "gemini": 3,
+    "deepseek": 3
+   },
+   "reasons": {
+    "gemini": "래블업 11.9B 확산 언어모델 공개, 코드 3.4배 가속 검증했으나 B200 전용 연구용",
+    "deepseek": "래블업, 11.9B 확산 언어모델 미르 프리뷰 공개…코드 3.4배 빨라"
+   }
+  },
+  {
+   "rank": 9,
+   "title": "CISA Flags 8 Actively Exploited Flaws in Trellix HX, VMware vCenter, and PaperCut",
+   "url": "https://thehackernews.com/2026/12/cisa-flags-8-actively-exploited-flaws.html",
+   "source": "The Hacker News",
+   "date": "2026-12-31",
+   "new_since_round1": true,
+   "original_checked": true,
+   "region": "해외",
    "votes": 1,
    "avg_score": 4.0,
    "scores": {
@@ -176,15 +204,17 @@
     "deepseek": null
    },
    "reasons": {
-    "claude": "국내 클라우드 연쇄 유출, 계정·인증정보 관리 점검 필요"
+    "claude": "vCenter·PaperCut 등 실제 악용 중인 취약점 8건, 패치 점검 필요"
    }
   },
   {
    "rank": 10,
-   "title": "Claude Opus 5.6 silently sabotaged project over its own ethical judgments",
-   "url": "https://twitter.com/GeorgeLubaretsi/status/2138044288638337072",
-   "source": "Hacker News",
-   "date": "2026-12-30",
+   "title": "Google Rolls Out Post-Quantum TLS Protection for Supported Android 12 and Newer Devices",
+   "url": "https://thehackernews.com/2026/12/google-rolls-out-post-quantum-tls.html",
+   "source": "The Hacker News",
+   "date": "2026-12-31",
+   "new_since_round1": true,
+   "original_checked": true,
    "region": "해외",
    "votes": 1,
    "avg_score": 4.0,
@@ -194,17 +224,19 @@
     "deepseek": null
    },
    "reasons": {
-    "gemini": "Claude Opus 5.6의 프로젝트 방해 사례로 AI 코딩 신뢰성 이슈 부각"
+    "gemini": "안드로이드 12+ 양자내성 TLS 배포와 2027년 P-256 공개 CA 신뢰 중단 예고"
    }
   }
  ],
  "others": [
   {
-   "title": "Check if Claude Desktop's hidden device check ran on your computer",
-   "url": "https://github.com/LayoutXML/Umber-Finch-check",
-   "source": "Hacker News",
-   "date": "2026-12-29",
-   "region": "해외",
+   "title": "“But the Job Is Running Fine”: Rebuilding MySQL CDC at Karrot",
+   "url": "https://medium.com/daangn/but-the-job-is-running-fine-rebuilding-mysql-cdc-at-karrot-9f75b8105a8c?source=rss----4505f82a2dbd---4",
+   "source": "당근",
+   "date": "2026-12-30",
+   "new_since_round1": false,
+   "original_checked": true,
+   "region": "국내",
    "votes": 1,
    "avg_score": 4.0,
    "scores": {
@@ -213,97 +245,7 @@
     "deepseek": null
    },
    "reasons": {
-    "claude": "Claude Desktop 숨은 기기 검사 논란, 실행 여부 확인 가능"
-   },
-   "left_out": "상위 10개 밖"
-  },
-  {
-   "title": "[NOW AI] 4.6조 프론티어AI, 해외 클라우드 열렸다…국내 기업 몫은?",
-   "url": "https://www.bloter.net/news/articleView.html?idxno=682982",
-   "source": "블로터",
-   "date": "2027-01-01",
-   "region": "국내",
-   "votes": 1,
-   "avg_score": 3.0,
-   "scores": {
-    "claude": null,
-    "gemini": 3,
-    "deepseek": null
-   },
-   "reasons": {
-    "gemini": "4.6조 정부 프론티어AI 사업에 해외 클라우드 허용, 국내 인프라 변수"
-   },
-   "left_out": "상위 10개 밖"
-  },
-  {
-   "title": "[단독] LG AI연구원도 LG CNS 해킹 피해…임직원 주민등록번호·연봉·건강정보 유출",
-   "url": "https://www.dailysecu.com/news/articleView.html?idxno=210634",
-   "source": "데일리시큐",
-   "date": "2027-01-01",
-   "region": "국내",
-   "votes": 1,
-   "avg_score": 3.0,
-   "scores": {
-    "claude": 3,
-    "gemini": null,
-    "deepseek": null
-   },
-   "reasons": {
-    "claude": "LG CNS 침해 여파로 LG AI연구원 임직원 민감정보 유출"
-   },
-   "left_out": "상위 10개 밖"
-  },
-  {
-   "title": "PgBouncer 제품 보안 업데이트 권고",
-   "url": "https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&menuNo=205020&pageIndex=1&nttId=73351",
-   "source": "보호나라",
-   "date": "2026-12-30",
-   "region": "해외",
-   "votes": 1,
-   "avg_score": 3.0,
-   "scores": {
-    "claude": 3,
-    "gemini": null,
-    "deepseek": null
-   },
-   "reasons": {
-    "claude": "PgBouncer 보안 업데이트 권고, DB 운영팀 버전 확인"
-   },
-   "left_out": "상위 10개 밖"
-  },
-  {
-   "title": "“But the Job Is Running Fine”: Rebuilding MySQL CDC at Karrot",
-   "url": "https://medium.com/daangn/but-the-job-is-running-fine-rebuilding-mysql-cdc-at-karrot-9f75b8105a8c?source=rss----4505f82a2dbd---4",
-   "source": "당근",
-   "date": "2026-12-30",
-   "region": "국내",
-   "votes": 1,
-   "avg_score": 3.0,
-   "scores": {
-    "claude": 3,
-    "gemini": null,
-    "deepseek": null
-   },
-   "reasons": {
-    "claude": "당근의 MySQL CDC 재구축 사례, 데이터 파이프라인에 참고"
-   },
-   "left_out": "상위 10개 밖"
-  },
-  {
-   "title": "증정 행사 검색을 percolate 쿼리에서 일반 문서 검색으로 바꾸기까지",
-   "url": "https://oliveyoung.tech/2026-12-30/gift-promotion-search-percolate-to-document/",
-   "source": "올리브영",
-   "date": "2026-12-30",
-   "region": "국내",
-   "votes": 1,
-   "avg_score": 3.0,
-   "scores": {
-    "claude": null,
-    "gemini": 3,
-    "deepseek": null
-   },
-   "reasons": {
-    "gemini": "대량 트래픽 환경에서 OpenSearch 검색 지연을 개선한 실전 사례"
+    "claude": "당근의 MySQL CDC 재구축, 정상 작동 중 데이터가 틀어지는 문제를 다룸"
    },
    "left_out": "상위 10개 밖"
   }
