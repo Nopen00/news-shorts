@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-31",
+  "title": "Vim 파일 열기만 해도 명령 실행, 오늘 보안 소식 5개",
+  "caption": "파일을 열거나 키를 방치했다가 당하지 않게, 지금 확인할 것만 모았어요 🔐",
+  "cta": "저장해 두고, 서버와 개발 환경을 관리하는 친구한테 공유해 주세요.",
+  "note": "2026년 12월 31일 원고 기준이에요. Claude 앱 건은 한 이용자가 공개한 자료이고, 독립 검증 결과는 아니에요.",
+  "edition": "security",
+  "tags": [
+    "개발자뉴스",
+    "보안뉴스",
+    "Vim",
+    "glibc",
+    "리눅스",
+    "암호화",
+    "클라우드보안",
+    "인증키",
+    "개인정보"
+  ],
+  "slides": [
+    {
+      "kind": "hook",
+      "title": "파일만 열어도 위험, 보안 소식 5개",
+      "highlight": "파일만",
+      "body": [
+        "암호",
+        "Vim",
+        "glibc",
+        "클라우드",
+        "Claude"
+      ],
+      "say": "파일만 열어도 컴퓨터가 뚫릴 수 있어요. 12월 31일 보안 소식 5개예요.",
+      "pose": "point"
+    },
+    {
+      "kind": "item",
+      "tag": "보안",
+      "chapter": "암호",
+      "title": "P-256·Ed25519, 2027년 뒤 새 서명 불허",
+      "highlight": "P-256",
+      "body": [
+        "미국 NIST 기준, 기존 서명 검증은 허용",
+        "지금 확인: 새 서명·키 생성에 쓰는 곳"
+      ],
+      "say": "미국 표준기관이 널리 쓰는 암호 방식 두 개를, 2027년 말 이후 새 서명에 못 쓰게 정했어요. 내 서비스가 쓰는지 찾아보세요.",
+      "source_name": "The Hacker News",
+      "source_url": "https://thehackernews.com/2026/12/nsa-cisa-urge-immediate-action-on-3.html",
+      "region": "해외",
+      "pose": "point"
+    },
+    {
+      "kind": "item",
+      "tag": "보안",
+      "chapter": "Vim",
+      "title": "Vim, 파일 열기만 해도 명령 실행 위험",
+      "highlight": "파일 열기",
+      "body": [
+        "9.2.1608 미만 터미널판, 공격 코드 공개",
+        "지금 확인: 9.2.1608 이상이나 보안 패치"
+      ],
+      "say": "터미널용 빔 편집기는, 조작된 파일을 열기만 해도 명령이 실행될 수 있어요. 공격 코드도 공개됐어요. 9점2점1608 이상으로 올리세요.",
+      "source_name": "BleepingComputer",
+      "source_url": "https://www.bleepingcomputer.com/news/security/vim-flaw-lets-a-crafted-text-file-run-commands-when-opened/",
+      "region": "해외",
+      "pose": "surprise"
+    },
+    {
+      "kind": "item",
+      "tag": "보안",
+      "chapter": "glibc",
+      "title": "26년 된 glibc 결함, 암호 없이 root",
+      "highlight": "root",
+      "body": [
+        "일반 사용자가 su로 root 획득 가능",
+        "지금 확인: 배포판 glibc 보안 패치"
+      ],
+      "say": "리눅스 핵심 라이브러리에 26년 된 결함이 있었어요. 연구팀에 따르면, 일반 사용자가 비밀번호 없이 최고 권한을 얻어요. 패치를 확인하세요.",
+      "source_name": "Wakefield",
+      "source_url": "https://wakefield.co/research/glibc-local-privilege-escalation",
+      "region": "해외",
+      "pose": "basic"
+    },
+    {
+      "kind": "item",
+      "tag": "보안",
+      "chapter": "클라우드",
+      "title": "국내 클라우드 연쇄 사고, 인증키 점검",
+      "highlight": "인증키",
+      "body": [
+        "NHN·네이버·카카오클라우드 정보 유출",
+        "지금 확인: 침해 환경에서 닿는 키 교체"
+      ],
+      "say": "국내 주요 클라우드에서 유출이 이어졌어요. 보안업체는, 침해된 곳에서 접근 가능했던 인증키를 전부 바꾸라고 해요. 서비스 중단 영향도 챙기세요.",
+      "source_name": "바이라인네트워크",
+      "source_url": "https://byline.network/2026/12/30-663/",
+      "region": "국내",
+      "pose": "basic"
+    },
+    {
+      "kind": "item",
+      "tag": "보안",
+      "chapter": "Claude",
+      "title": "Claude 앱 대화 제목, 외부 업체로 전송",
+      "highlight": "대화 제목",
+      "body": [
+        "이용자 공개 자료: Sift에 제목 평문 기록",
+        "지금 확인: 대화 제목 속 민감한 정보"
+      ],
+      "say": "한 이용자가 공개한 기록을 보면, 맥용 클로드 앱의 대화 제목이 부정 이용 탐지 업체 시프트로 전송됐어요. 이 기록에 본문은 없었어요.",
+      "source_name": "GitHub 공개 자료",
+      "source_url": "https://github.com/DavidBellamy/claude-sift-beacon-evidence",
+      "region": "해외",
+      "pose": "basic"
+    },
+    {
+      "kind": "outro",
+      "title": "원문 링크는 설명란에 있어요",
+      "body": [
+        "패치와 키부터 확인하세요"
+      ],
+      "say": "원문 링크는 설명란에 있어요. 팀에도 공유해 주세요.",
+      "pose": "basic"
+    }
+  ]
+}
