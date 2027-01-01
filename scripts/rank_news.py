@@ -38,6 +38,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out" / "rankings"
 REPO = "Nopen00/news-shorts"
 DAYS, MAX_CANDIDATES, PICKS, TOP = 3, 50, 10, 10
+RECENT_DAYS = 7     # 이 기간 영상에 나온 소식과 겹치는지 본다
 DETAIL = 14         # 2차에서 원문까지 읽을 기사 수
 MAX_REGION = 7      # 상위 10개에서 국내나 해외 한쪽은 최대 7개
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -105,7 +106,7 @@ def get(url: str) -> bytes:
 
 def clean(text: str | None, n: int) -> str:
     text = html.unescape(re.sub(r"<[^>]+>", " ", html.unescape(text or "")))
-    return re.sub(r"\s+", " ", text).strip()[:n]
+    return re.sub(r"[\s\0]+", " ", text).strip()[:n]     # 널 문자가 섞이면 제미니·딥시크를 부를 수 없다
 
 
 def clean_url(url: str) -> str:
@@ -191,7 +192,22 @@ def read_trending(today: date) -> list[dict]:
     return out
 
 
-def collect(today: date, carried: list[dict]) -> list[dict]:
+def recent_news(today: date) -> list[dict]:
+    """최근 영상 원고에 나온 소식(최신부터). 같은 기사를 빼고, 같은 사건의 반복을 가려내는 데 쓴다."""
+    def read(path: str) -> list[dict]:
+        try:
+            d = remote_file(path)[0] or {}
+        except Exception as e:                          # 못 읽어도 오늘 영상은 만든다
+            log(f"  지난 원고 못 읽음({path}): {type(e).__name__}: {str(e)[:150]}")
+            return []
+        return [{"date": d["date"], "url": s.get("source_url") or "", "title": s["title"], "body": s.get("body") or [], "say": s.get("say") or ""}
+                for s in d.get("slides", []) if s.get("kind") == "item"]
+    paths = [f"shorts/{today - timedelta(days=i)}{x}.json" for i in range(1, RECENT_DAYS + 1) for x in ("", "-security")]
+    with ThreadPoolExecutor(7) as ex:
+        return [n for news in ex.map(read, paths) for n in news]
+
+
+def collect(today: date, carried: list[dict], used: set[str]) -> list[dict]:
     since = today - timedelta(days=DAYS - 1)
     jobs = [(f[0], lambda f=f: read_feed(f, since)) for f in FEEDS]
     jobs += [("Hacker News", lambda: read_hn(since)), ("GitHub 트렌딩", lambda: read_trending(today))]
@@ -207,7 +223,12 @@ def collect(today: date, carried: list[dict]) -> list[dict]:
         lists = [list(ex.map(geeknews_origin, g)) for g in found]
     # 1차 후보도 다시 넣는다(피드에서 밀려난 기사도 2차에서 겨루게)
     lists.insert(0, [c for c in carried if c["date"] >= since.isoformat()])
-    seen, pool = set(), {"국내": [], "해외": []}
+    return mix(lists, used)
+
+
+def mix(lists: list[list[dict]], used: set[str]) -> list[dict]:
+    """출처별 목록을 섞어 후보를 만든다. used(이미 영상에 쓴 기사)는 뺀다."""
+    seen, pool = set(used), {"국내": [], "해외": []}
     for k in range(max((len(g) for g in lists), default=0)):   # 출처마다 한 개씩 번갈아
         for g in lists:
             if k < len(g) and url_key(g[k]["url"]) not in seen:
@@ -251,10 +272,15 @@ RULES = """너는 한국 개발자 뉴스 쇼츠의 편집자다. 도구를 쓰�
 - 광고, 낚시성, 단순 홍보, 파급력이 확인되지 않은 개인 프로젝트는 뺀다.
 - 보안 소식만 보지 말고 릴리스·AI·개발 도구·개발 사례도 같은 기준으로 살펴라. 약한 소식을 억지로 채우지는 마라.
 - 국내와 해외를 섞고, 한 회사 소식은 하나만 고른다.
+- [최근 영상에 나온 소식]과 같은 사건이면 새로 밝혀진 사실(피해 확대, 원인, 패치, 달라진 할 일)이 분명할 때만 고르고, reason에 무엇이 새로운지 써라.
+  새 사실이 없으면 {n}개를 못 채우더라도 고르지 마라. 그래도 고른다면 2점까지만 줘라. 주제만 비슷한 다른 사건은 반복이 아니다.
 - region은 소식의 주체로 정한다: 한국 회사·서비스·커뮤니티·정책이면 "국내", 아니면 "해외". 한국어 기사라도 외국 소식이면 "해외".
 
 JSON 배열만 출력해라. 다른 글은 쓰지 마라.
 [{{"id": 번호, "score": 1~5 정수, "region": "국내" 또는 "해외", "reason": "한국어 한 줄 이유(60자 이내)"}}]
+
+[최근 영상에 나온 소식]
+{recent}
 
 --- 목록 ---
 {items}"""
@@ -405,8 +431,8 @@ def evaluate(name: str, prompt: str, ids: set[int]) -> tuple[dict[int, dict] | N
     return None, "실패"          # 자세한 오류는 공개 파일이 아니라 기록에만
 
 
-def vote_all(rules: str, lines: list[str], n: int, ids: set[int]) -> tuple[dict[str, dict[int, dict]], dict[str, str]]:
-    prompt = rules.format(n=n, items="\n".join(lines))
+def vote_all(rules: str, lines: list[str], n: int, ids: set[int], recent: str) -> tuple[dict[str, dict[int, dict]], dict[str, str]]:
+    prompt = rules.format(n=n, items="\n".join(lines), recent=recent or "없음")
     with ThreadPoolExecutor(len(ASK)) as ex:            # 동시에 따로 묻는다. 서로 결과를 못 본다
         res = dict(zip(ASK, ex.map(lambda a: evaluate(a, prompt, ids), ASK)))
     votes = {a: v for a, (v, _) in res.items() if v}
@@ -480,6 +506,8 @@ SCRIPT_RULES = """너는 개발자 뉴스 쇼츠의 원고 작가다. 도구를 
   본편은 3~5개, 보안 편은 4~5개(보안이 딱 3개면 3개)다. 일반 소식이 적으면 1~2개라도 있는 만큼만 넣고, 약한 소식이나 보안으로 채우지 마라.
   예외: 보안이 딱 3개이고 일반 소식이 1~2개뿐이면 나누지 말고 "main" 하나에 모두(4~5개) 넣고 "security"는 null로 해라.
   일반 소식이 하나도 없으면 "main"을 null로 하고 보안 편만 써라.
+- [최근 영상에 나온 소식]과 같은 사건은 원문 발췌에 새로 밝혀진 사실이 있을 때만 쓰고, 없으면 순위가 높아도 건너뛰어라.
+  쓸 때는 title과 say를 달라진 점부터 시작해라(예: "어제 전한 클라우드 해킹, 원인이 나왔어요"). "어제"는 어제 영상에 나왔을 때만 쓰고, 며칠째인지는 세지 마라.
 - 숫자·날짜·버전·이름은 원문 발췌에 있는 것만 써라. 문장은 베끼지 말고 새로 써라. source_url은 [순위]의 url 그대로.
 - JSON 객체 하나만 출력해라: {{"main": 본편 원고 또는 null, "security": 보안 편 원고 또는 null}}
 
@@ -494,6 +522,9 @@ SCRIPT_RULES = """너는 개발자 뉴스 쇼츠의 원고 작가다. 도구를 
 
 [지난 리뷰]
 {review}
+
+[최근 영상에 나온 소식]
+{recent}
 
 [순위와 원문 발췌]
 {items}"""
@@ -525,7 +556,7 @@ def script_problems(files: dict[str, dict], ranking: list[dict], texts: dict[str
     return "\n".join(bad)
 
 
-def write_script(today: date, ranking: list[dict], texts: dict[str, str]) -> dict[str, dict]:
+def write_script(today: date, ranking: list[dict], texts: dict[str, str], recent: list[dict]) -> dict[str, dict]:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         repo = Path(tmp) / "repo"                       # 규칙·검사는 작업 폴더가 아니라 main의 최신 것으로
         subprocess.run([tool("git"), "clone", "-q", "--depth", "1", f"https://github.com/{REPO}", str(repo)], check=True,
@@ -535,7 +566,8 @@ def write_script(today: date, ranking: list[dict], texts: dict[str, str]) -> dic
         items = "\n\n".join(f"{x.get('rank', '10 밖')}위 ({x['votes']}명, {x['avg_score']}점, {x['region']}, {x['source']}, {x['date']}) {x['title']}\n"
                             f"url: {x['url']}\n원문 발췌: {texts.get(x['url'], '')[:5000] or '(없음, 쓰지 말 것)'}" for x in ranking)
         prompt = SCRIPT_RULES.format(today=today, rules=text(repo / "prompts/shorts_script.md"), schema=text(repo / "newsshorts/schema.py"),
-                                     sample=last("shorts/*.json"), review=last("reviews/*.md"), items=items)
+                                     sample=last("shorts/*.json"), review=last("reviews/*.md"), items=items,
+                                     recent="\n".join(f"- {n['date']} {n['title']}: {n['say']}" for n in recent) or "없음")
         ask = prompt
         for n in (1, 2, 3):
             files: dict[str, dict] = {}
@@ -713,7 +745,10 @@ def main() -> int:
     if prev:                                            # 1차 상위 기사부터 넣어 후보 수 제한에 밀리지 않게
         rank = {url_key(r["url"]): i for i, r in enumerate(prev["ranking"] + prev["others"])}
         first.sort(key=lambda c: rank.get(url_key(c["url"]), 999))
-    cands = collect(today, first)
+    recent = recent_news(today)
+    log(f"최근 {RECENT_DAYS}일 영상에 나온 소식 {len(recent)}개")
+    told = "\n".join(f"- {n['date']} {n['title']} ({' / '.join(n['body'])})" for n in recent)[:6000]   # 윈도우 명령줄 한도 때문에
+    cands = collect(today, first, {url_key(n["url"]) for n in recent if n["url"]})
     if first:
         old = {url_key(c["url"]) for c in first}
         for c in cands:
@@ -727,9 +762,9 @@ def main() -> int:
     log(f"후보 {len(cands)}개(국내 출처 {kr}, 해외 출처 {len(cands) - kr})")
     line = lambda c: f"{c['id']}. [{c['source']}, {c['date']}] {c['title']}"
     lines = [f"{line(c)} | {c['summary']}" for c in cands]
-    if sum(map(len, lines)) > 25000:                    # 윈도우 명령줄 한도(32,767자)
+    if sum(map(len, lines)) + len(told) > 25000:                    # 윈도우 명령줄 한도(32,767자)
         lines = [line(c) for c in cands]
-    votes, status = vote_all(RULES, lines, PICKS, {c["id"] for c in cands})
+    votes, status = vote_all(RULES, lines, PICKS, {c["id"] for c in cands}, told)
     top, rest = combine(cands, votes)
     texts: dict[str, str] = {}
     if rnd != 1:                                        # 2차: 추린 기사만 원문을 읽고 다시 평가
@@ -740,9 +775,9 @@ def main() -> int:
         for c in short:
             c["original_checked"] = c["url"] in texts
         log(f"원문 {len(texts)}/{len(short)}개 읽음, 상세 평가 시작")
-        size = 23000 // len(short) - 170
+        size = min(23000, 26000 - len(told)) // len(short) - 170
         votes, status = vote_all(DETAIL_RULES, [f"{line(c)}\n{texts.get(c['url'], '')[:size] or '원문 못 읽음. 요약: ' + c['summary']}\n"
-                                                for c in short], 8, {c["id"] for c in short})
+                                                for c in short], 8, {c["id"] for c in short}, told)
         top, rest = combine(short, votes)
     result = {"date": str(today), "round": rnd, "basis": "제목·요약" if rnd == 1 else "원문",
               "generated_at": datetime.now(KST).isoformat(timespec="seconds"),
@@ -757,7 +792,7 @@ def main() -> int:
         save_usage(today, rnd)
         return 0
     STAGE["now"] = "script"
-    files = {f"shorts/{n}": json.dumps(d, ensure_ascii=False, indent=2) + "\n" for n, d in write_script(today, top + [x for x in rest if x["left_out"] != "같은 회사 1개 제한"], texts).items()}
+    files = {f"shorts/{n}": json.dumps(d, ensure_ascii=False, indent=2) + "\n" for n, d in write_script(today, top + [x for x in rest if x["left_out"] != "같은 회사 1개 제한"], texts, recent).items()}
     for p, t in files.items():
         (OUT / f"script-{Path(p).name}").write_text(t, encoding="utf-8")
     # 사용량을 원고와 같은 커밋에 넣어서, 영상 빌드가 끝난 뒤 디스코드 사용량 알림에 쓴다
@@ -790,6 +825,11 @@ def self_check() -> int:
     top, rest = combine(cs, {"claude": vs})
     assert sum(r["region"] == "해외" for r in top) == 7 and sum("토스" in r["title"] for r in top) == 1 and len(top) == 9
     assert {r["left_out"] for r in rest} == {"국내·해외 균형", "같은 회사 1개 제한"}
+    # 이미 영상에 쓴 기사는 주소 모양이 조금 달라도 빠진다
+    assert [x["url"][-1] for x in mix([[c(1), c(2)], [c(2), c(3)]], {url_key("https://www.a.com/2/")})] == ["1", "3"]
+    for r in (RULES, DETAIL_RULES):
+        assert "- 어제 소식 {x}" in r.format(n=3, items="", recent="- 어제 소식 {x}")
+    assert clean("가\0<b>나</b>", 9) == "가 나"
     t = lambda h, m: round_for(datetime(2026, 12, 29, h, m, tzinfo=KST))
     assert [t(9, 0), t(16, 59), t(17, 0), t(21, 29), t(21, 30), t(21, 49), t(21, 50)] == [None, None, 1, 1, 2, 2, None]
     at = lambda h, m: datetime(2026, 12, 29, h, m, tzinfo=KST)
