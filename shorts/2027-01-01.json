@@ -1,0 +1,101 @@
+{
+  "date": "2027-01-01",
+  "title": "4명이 약 60일 만에 만든 초대형 오픈 모델, 리버-1",
+  "caption": "새해 첫날 AI 소식, 새 모델의 점수와 비용, 국내 GPU 판까지 짚었어요 🔍",
+  "cta": "저장해 두고, 쓸 AI 모델을 고르는 친구한테 공유해 주세요.",
+  "note": "모델 성능과 비용은 개발사 발표가 포함돼 있고, 프론티어AI 사업은 계획안 기준이에요. 보안 소식 5개는 보안 편에 따로 담았어요.",
+  "edition": "main",
+  "security_split": 5,
+  "tags": [
+    "개발자뉴스",
+    "IT뉴스",
+    "AI",
+    "오픈모델",
+    "RiverAI",
+    "Grok5",
+    "프론티어AI",
+    "GPU",
+    "클라우드"
+  ],
+  "slides": [
+    {
+      "kind": "hook",
+      "title": "새해 첫 AI 뉴스 3개",
+      "highlight": "AI 뉴스",
+      "body": [
+        "리버-1",
+        "그록5",
+        "GPU"
+      ],
+      "say": "1월 1일 개발자 뉴스, AI 모델 고를 때 볼 소식 3개예요.",
+      "pose": "point"
+    },
+    {
+      "kind": "notice",
+      "title": "보안 소식 5개는 보안 편에서",
+      "highlight": "보안 편",
+      "body": [
+        "[보안 편] 영상에서 확인"
+      ],
+      "say": "오늘 보안 소식이 5개 나와서 보안 쇼츠를 따로 만들어 뒀어요. 거기서 확인해 주세요.",
+      "pose": "basic"
+    },
+    {
+      "kind": "item",
+      "tag": "AI",
+      "chapter": "리버-1",
+      "title": "4명이 약 60일 만에 초대형 오픈 모델",
+      "highlight": "60일",
+      "body": [
+        "리버-1-베이스, 매개변수 2조6600억 개",
+        "챗봇이 아닌 기본 모델, 용도부터 확인"
+      ],
+      "say": "리버 AI가 연구진 4명이서, 약 60일 만에 만든 오픈 모델을 공개했어요. 덩치는 크지만, 글 조각 하나를 처리할 땐 약 2퍼센트만 써요. 다만 다듬기 전의 기본 모델이고, 외부 검증은 아직이에요.",
+      "source_name": "AI타임스",
+      "source_url": "https://www.aitimes.com/news/articleView.html?idxno=219102",
+      "region": "해외",
+      "pose": "point"
+    },
+    {
+      "kind": "item",
+      "tag": "AI",
+      "chapter": "그록5",
+      "title": "Grok 5 베타 공개, 앞세운 건 비용",
+      "highlight": "Grok 5",
+      "body": [
+        "종합 60점, Claude Opus 5.6은 65점",
+        "베타는 신청제, 내 작업으로 비교하세요"
+      ],
+      "say": "그록 5가 베타로 나왔어요. 같은 계산 층을 여러 번 돌려 쓰는 구조예요. 종합 점수는 60점으로, 클로드 오퍼스 5점6의 65점보다 낮아요. 대신 작업당 비용이 낮다고 강조해요. 써 보려면 신청해야 해요.",
+      "source_name": "파이토치 한국",
+      "source_url": "https://discuss.pytorch.kr/t/spacex-super-intelligence-1-8t-grok-5/13088",
+      "region": "해외",
+      "pose": "basic"
+    },
+    {
+      "kind": "item",
+      "tag": "국내",
+      "chapter": "GPU",
+      "title": "프론티어AI 4조6250억, 해외 클라우드도",
+      "highlight": "4조6250억",
+      "body": [
+        "베라 루빈 GPU 1만 장 이상 확보 조건",
+        "국내 몫 기준은 없어, 확정안을 지켜보세요"
+      ],
+      "say": "정부가 프론티어 AI 개발에 4조 6250억 원을 넣는 계획안을 냈어요. 최신 GPU 1만 장 이상을 확보해야 하는데, 해외 클라우드와 손잡아도 돼요. 국내 업체 몫은 따로 없어서, 확정안을 지켜봐야 해요.",
+      "source_name": "블로터",
+      "source_url": "https://www.bloter.net/news/articleView.html?idxno=682982",
+      "region": "국내",
+      "pose": "point"
+    },
+    {
+      "kind": "outro",
+      "title": "원문 링크는 설명란에 있어요",
+      "body": [
+        "저장하고 친구에게 공유"
+      ],
+      "say": "원문 링크는 설명란에 있어요. AI 모델 고르는 친구에게 공유해 주세요.",
+      "pose": "basic"
+    }
+  ]
+}

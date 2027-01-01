@@ -1,0 +1,73 @@
+{
+ "date": "2027-01-01",
+ "rounds": {
+  "1": {
+   "rank": {
+    "claude": {
+     "calls": 2,
+     "input_tokens": 4,
+     "output_tokens": 3329,
+     "cache_read_tokens": 1298,
+     "cache_write_tokens": 13746,
+     "cost_usd": 0.052738
+    },
+    "gemini": {
+     "calls": 1,
+     "prompt_chars": 10187,
+     "answer_chars": 1189
+    },
+    "deepseek": {
+     "calls": 1,
+     "prompt_chars": 10187,
+     "answer_chars": 921,
+     "estimated_cost_usd": 0.0,
+     "input_tokens": 6170,
+     "output_tokens": 3957,
+     "cache_read_tokens": 256,
+     "cache_write_tokens": 0,
+     "reasoning_tokens": 3437,
+     "total_tokens": 20254
+    }
+   }
+  },
+  "2": {
+   "rank": {
+    "claude": {
+     "calls": 3,
+     "input_tokens": 6,
+     "output_tokens": 3238,
+     "cache_read_tokens": 3479,
+     "cache_write_tokens": 30718,
+     "cost_usd": 0.124781
+    },
+    "gemini": {
+     "calls": 2,
+     "prompt_chars": 32919,
+     "answer_chars": 2081
+    },
+    "deepseek": {
+     "calls": 2,
+     "prompt_chars": 32919,
+     "answer_chars": 1528,
+     "estimated_cost_usd": 0.0,
+     "input_tokens": 17883,
+     "output_tokens": 5303,
+     "cache_read_tokens": 768,
+     "cache_write_tokens": 0,
+     "reasoning_tokens": 4503,
+     "total_tokens": 46372
+    }
+   },
+   "script": {
+    "claude": {
+     "calls": 1,
+     "input_tokens": 2,
+     "output_tokens": 6418,
+     "cache_read_tokens": 2181,
+     "cache_write_tokens": 42470,
+     "cost_usd": 0.234282
+    }
+   }
+  }
+ }
+}
