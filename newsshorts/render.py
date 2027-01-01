@@ -197,6 +197,33 @@ def _mascot_src(slide=None) -> str | None:
     return None
 
 
+def render_thumbnail(short: Short, out: Path) -> Path:
+    """섬네일 한 장: 영상 첫 장과 같은 디자인에 날짜와 '개발자 뉴스'/'개발자 보안 뉴스'를 크게 넣는다."""
+    from playwright.sync_api import sync_playwright
+
+    security = short.edition == "security"
+    d = date.fromisoformat(short.date)
+    kind = '개발자<br><span class="hl">보안 뉴스</span>' if security else '<span class="hl">개발자 뉴스</span>'
+    slide = short.slides[0].model_copy(update={"pose": "surprise" if security else "point"})
+    items = [s for s in short.slides if s.kind == "item"]
+    env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=select_autoescape(["html", "j2"]))
+    html = env.get_template("reel.html.j2").render(
+        slide=slide, slide_no=0, index=-1, total=len(items), chapters=items, date_label=_date_label(short.date), brand=BRAND,
+        title_html=f"{d.month}월 {d.day}일<br>{kind}", info="", mascot_src=_mascot_src(slide), duration=0, chunks_json="[]", thumb=True)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
+        page.set_content(html, wait_until="networkidle")
+        page.evaluate("document.fonts.ready")
+        page.evaluate("setT(99)")                       # 등장 효과가 다 끝난 화면
+        if page.evaluate("(() => { const b = document.getElementById('box'); return b.scrollHeight > b.clientHeight; })()"):
+            raise ValueError("섬네일 글자가 화면을 넘쳐요")
+        page.screenshot(path=str(out))
+        browser.close()
+    return out
+
+
 def render_motion(short: Short, voices: list[tuple[Path, float]], out_dir: Path, gap: float) -> list[Path]:
     """장마다 움직이는 화면을 프레임으로 찍어 음성과 합친 MP4 조각을 만든다.
 

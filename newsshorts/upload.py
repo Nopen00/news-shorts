@@ -45,10 +45,9 @@ def title(short: Short, script: Path) -> str:
     return f"{m}월 {d}일 개발자 {'보안 ' if short.edition == 'security' else ''}뉴스" + (f" EP.{n}" if n else "")
 
 
-def upload(short: Short, video: Path, script: Path) -> str:
+def _client():
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
-    from googleapiclient.http import MediaFileUpload
 
     creds = Credentials(
         token=None,
@@ -58,7 +57,20 @@ def upload(short: Short, video: Path, script: Path) -> str:
         token_uri="https://oauth2.googleapis.com/token",
         scopes=SCOPES,
     )
-    yt = build("youtube", "v3", credentials=creds, cache_discovery=False)
+    return build("youtube", "v3", credentials=creds, cache_discovery=False)
+
+
+def set_thumbnail(video_id: str, image: Path) -> None:
+    """맞춤 섬네일 지정. 쇼츠는 유튜브가 영상 처리를 끝낸 뒤에 불러야 적용된다."""
+    from googleapiclient.http import MediaFileUpload
+
+    _client().thumbnails().set(videoId=video_id, media_body=MediaFileUpload(str(image), mimetype="image/png")).execute()
+
+
+def upload(short: Short, video: Path, script: Path) -> str:
+    from googleapiclient.http import MediaFileUpload
+
+    yt = _client()
     body = {
         "snippet": {
             "title": title(short, script),

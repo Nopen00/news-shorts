@@ -111,6 +111,19 @@ jobs:
           NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
         run: python scripts/usage_report.py ${{ steps.pick.outputs.files }}
 
+      - name: 섬네일 만들어 지정하기
+        # 쇼츠 섬네일은 유튜브가 영상 처리를 끝낸 뒤에만 적용돼서, 알림까지 보낸 다음 5분 기다렸다가 지정한다.
+        # 실패해도 영상은 이미 올라가 있으므로 빌드는 멈추지 않고 디스코드로 알린다.
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          args=""
+          if [ "${{ steps.pick.outputs.upload }}" = "true" ]; then args="--set --wait 300"; fi
+          python scripts/set_thumbnail.py $args ${{ steps.pick.outputs.files }}
+
       - name: 결과 영상 내려받을 수 있게 남기기
         if: always()
         uses: actions/upload-artifact@v4
@@ -120,4 +133,5 @@ jobs:
             out/*/shorts-*.mp4
             out/**/youtube.txt
             out/**/slides/*.png
+            out/*/thumbnail-*.png
           retention-days: 14   # 14일 뒤 지워지니 PC에서 scripts/save_videos.py 로 받아 둔다

@@ -9,6 +9,7 @@ Actions 아티팩트는 14일 뒤 지워지므로, 남아 있는 동안 받아 �
   videos/2026-12-29/shorts-2026-12-29.mp4
   videos/2026-12-29/shorts-2026-12-29-security.mp4   (보안 편이 있는 날)
   videos/2026-12-29/youtube-2026-12-29.txt           (유튜브 제목·설명)
+  videos/2026-12-29/thumbnail-2026-12-29.png         (섬네일. 섬네일 기능이 생긴 2027-01-02 빌드부터)
 
 같은 원고를 여러 번 다시 만든 경우, 성공한 실행 중 가장 최근 빌드만 남긴다.
 나중에 더 새 빌드가 생기면 그걸로 바꿔 둔다.
@@ -84,7 +85,7 @@ class GitHub:
 
 
 def shorts_in_zip(data: bytes) -> dict[str, dict[str, bytes]]:
-    """zip 안의 영상과 youtube.txt 를 원고 이름별로 돌려준다. 예: {'2026-12-29': {'mp4': ..., 'txt': ...}}"""
+    """zip 안의 영상·youtube.txt·섬네일을 원고 이름별로 돌려준다. 예: {'2026-12-29': {'mp4': ..., 'txt': ...}}"""
     found: dict[str, dict[str, bytes]] = {}
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         names = z.namelist()
@@ -99,6 +100,9 @@ def shorts_in_zip(data: bytes) -> dict[str, dict[str, bytes]]:
             txt = f"{parent}/youtube.txt" if parent else "youtube.txt"
             if txt in names:
                 item["txt"] = z.read(txt)
+            png = f"{parent}/thumbnail-{key}.png" if parent else f"thumbnail-{key}.png"
+            if png in names:
+                item["png"] = z.read(png)
             found[key] = item
     return found
 
@@ -196,6 +200,8 @@ def main() -> int:
             shutil.move(tmp, folder / f"shorts-{key}.mp4")
             if "txt" in item:
                 (folder / f"youtube-{key}.txt").write_bytes(item["txt"])
+            if "png" in item:
+                (folder / f"thumbnail-{key}.png").write_bytes(item["png"])
             mark[key] = {"artifact_id": x["id"], "created_at": x["created_at"], "run_id": x["workflow_run"]["id"]}
             (folder / MARK).write_text(json.dumps(mark, ensure_ascii=False, indent=2), encoding="utf-8")
             saved += 1
